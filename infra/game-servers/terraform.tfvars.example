@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is git-ignored.
+
+image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/quiz-server:v1"
+
+# Cheap functional runs: instance_type = "t3.small", capacity = 3000, max_conns = 4000
+instance_type = "t3.large"
+capacity      = 32000
+max_conns     = 33000
+
+# Table names etc. for the DynamoDB registry, once it exists.
+# server_env = {
+#   SERVERS_TABLE = "Servers"
+#   GAMES_TABLE   = "Games"
+# }
+
+# ssh_cidrs = ["203.0.113.7/32"]
