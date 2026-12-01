@@ -10,13 +10,20 @@ security.tf   port 8080 from clients (/ws, /healthz); optional SSH; all egress
 compute.tf    launch template (AL2023, LabInstanceProfile, IMDSv2) + ASG
 user_data.sh.tftpl  kernel limits for 30k sockets, Docker, pull from ECR, run the server
 outputs.tf    asg_name (for the Fleet Manager), vpc / subnet / security group IDs
+loadgen.tf    optional load generator instances for capacity tests (off by default)
 ```
+
+**Tested on Learner Lab (2026-12-01):** `apply` creates all resources; an instance launched from the
+template boots, pulls the image from ECR with `LabInstanceProfile` and runs the server; the
+capacity test (`docs/results/connection-capacity.md`) ran on it and held 50,000 sockets.
+Not tested yet: the Fleet Manager driving the ASG (it does not exist yet).
 
 ## Deploy (Learner Lab)
 
 1. Start the lab and copy the AWS credentials into `~/.aws/credentials`.
-2. Push a game server image to ECR (Camille's pipeline). Instances keep retrying the pull, so the
-   image can also be pushed right after `apply`.
+2. Push a game server image to ECR: `server/scripts/push_image.sh <tag>` (from the connection-layer
+   PR) prints the URI for `image`. Instances keep retrying the pull, so the image can also be pushed
+   right after `apply`.
 3. Then:
 
 ```bash
@@ -60,3 +67,4 @@ terraform destroy   # at the end of every session
 | `server_env` | `{}` | extra container env, e.g. table names |
 | `client_cidrs` / `ssh_cidrs` | anywhere / none | |
 | `aws_region` | `us-east-1` | |
+| `loadgen_count` / `loadgen_instance_type` | 0 / `t3.large` | load generators in the same VPC |
