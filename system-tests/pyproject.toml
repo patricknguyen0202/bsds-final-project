@@ -12,17 +12,19 @@ dependencies = [
     "pytest-asyncio>=0.24",
     "httpx>=0.27",
     "websockets>=13",
+    "websocket-client>=1.8",  # SyncGameSocket (Locust bots)
     "jsonschema>=4.18",
     "referencing>=0.35",
     "pyyaml>=6",
     "boto3>=1.34",
+    "requests>=2.31",  # used by Jared's client in the client interop test (F15) only
 ]
 
 [project.optional-dependencies]
-# Locust, gevent and websocket-client are only needed for the stress runs
-# (Locust). They are kept apart so the pytest suite installs on any Python
-# version even where gevent has no wheel yet. The Locust image installs both.
-locust = ["locust>=2.31", "gevent>=24", "websocket-client>=1.8"]
+# Locust and gevent are only needed for the stress runs. They are kept apart so
+# the pytest suite installs on any Python version even where gevent has no wheel
+# yet. The Locust image installs them.
+locust = ["locust>=2.31", "gevent>=24"]
 dev = ["ruff>=0.6"]
 
 [tool.setuptools.packages.find]
@@ -37,7 +39,6 @@ asyncio_default_fixture_loop_scope = "function"
 # This replaces a default `-m "not slow"`, which --run-slow could not undo.
 markers = [
     # kind of test
-    "unit: no server needed",
     "connection: connection layer only (runs against Hao's stub)",
     "functional: functional runs",
     "scenario: scenario runs",
@@ -49,10 +50,7 @@ markers = [
     "slow: contract-default timeouts of 10-30 min; needs --run-slow",
     "needs_directory: skipped when the Directory API is not reachable",
     "needs_gameplay: skipped when server.handler is stub",
-    # tiers: how much of the backend a test needs
-    "tier1: runs against merged code today",
-    "tier2: needs the DynamoDB server registry",
-    "tier3: needs the gameplay handler and the Directory",
+    "needs_servers_row: needs the game server to write its own Servers row",
     # testing-doc IDs and grouped runs
     "test_id(*ids): testing-doc test IDs this test covers",
     "run_happy_path: Happy path run",

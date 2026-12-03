@@ -17,7 +17,7 @@ directory:
 dynamodb:
   region: us-east-1
   endpoint_url: http://localhost:8000  # DynamoDB Local
-  tables:                              # TODO(team): confirm names once the registry lands
+  tables:                              # fixed names, see infra/dynamodb/tables.tf
     servers: Servers
     games: Games
     quizzes: Quizzes

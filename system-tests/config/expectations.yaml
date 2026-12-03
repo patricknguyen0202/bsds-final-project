@@ -37,7 +37,3 @@ min_response_ms: 100              # assumed; no minimum is defined anywhere yet
 
 # Late answer (N1, T2, EH2): any of these codes passes
 late_answer_codes: [DEADLINE_PASSED]
-
-# Close codes the server uses that api.yaml does not list yet.
-# Remove 1013 once it is in api.yaml.
-extra_close_codes: [1013]

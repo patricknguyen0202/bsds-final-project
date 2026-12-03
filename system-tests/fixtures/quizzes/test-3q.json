@@ -1,0 +1,24 @@
+{
+  "title": "System test: 3 questions",
+  "defaultTimeLimitSec": 5,
+  "questions": [
+    {
+      "text": "Which protocol do players use to talk to a game server?",
+      "options": ["SMTP", "WebSocket", "FTP", "SSH"],
+      "correctIndex": 1,
+      "timeLimitSec": 5
+    },
+    {
+      "text": "How often does a game server write its heartbeat?",
+      "options": ["Every 1 s", "Every 5 s", "Every 30 s", "Every 10 s"],
+      "correctIndex": 3,
+      "timeLimitSec": 5
+    },
+    {
+      "text": "Which placement does the Directory use by default?",
+      "options": ["Best fit", "Worst fit", "Round robin", "Random"],
+      "correctIndex": 0,
+      "timeLimitSec": 5
+    }
+  ]
+}

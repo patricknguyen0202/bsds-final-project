@@ -1,16 +1,15 @@
 """Read and seed DynamoDB for white-box tests.
 
 Works against DynamoDB Local or AWS: the endpoint and table names come from
-``config/<target>.yaml``. Uses the low-level boto3 client so unit tests can stub
-it with ``botocore.stub.Stubber``. Items are returned as plain dicts with
-DynamoDB numbers turned into ``int`` (or ``float`` when not whole).
+``config/<target>.yaml``. Uses the low-level boto3 client. Items are returned as
+plain dicts with DynamoDB numbers turned into ``int`` (or ``float`` when not whole).
 
 Only what the current tests use is here: ``server`` (F13-W), ``put_quiz`` and
-``delete_test_items`` (test setup), and ``wait_for``.
+``delete_quiz`` (test setup), and ``wait_for``.
 
-Simplified: ``delete_test_items`` only clears the ``Quizzes`` table. Games and
-results are written by the Directory and the game servers, not by the tests,
-and deleting them by hand could break the storage-spec invariants.
+The tests write and delete only their own quizzes (IDs start with the test prefix).
+Games and results are written by the Directory and the game servers, not by the
+tests, and deleting them by hand could break the storage-spec invariants.
 """
 
 from __future__ import annotations
@@ -33,20 +32,15 @@ _deserializer = TypeDeserializer()
 class DynamoInspector:
     """White-box access to the game's DynamoDB tables."""
 
-    def __init__(self, settings: DynamoSettings, client: Any = None) -> None:
+    def __init__(self, settings: DynamoSettings) -> None:
         self.settings = settings
         self.tables = settings.tables
-        if client is None:
-            extra = {}
-            if settings.endpoint_url:  # DynamoDB Local accepts any credentials
-                extra = {"aws_access_key_id": "local", "aws_secret_access_key": "local"}
-            client = boto3.client(
-                "dynamodb",
-                region_name=settings.region,
-                endpoint_url=settings.endpoint_url,
-                **extra,
-            )
-        self.client = client
+        extra = {}
+        if settings.endpoint_url:  # DynamoDB Local accepts any credentials
+            extra = {"aws_access_key_id": "local", "aws_secret_access_key": "local"}
+        self.client = boto3.client(
+            "dynamodb", region_name=settings.region, endpoint_url=settings.endpoint_url, **extra
+        )
 
     # ---- reads ----
 
@@ -72,29 +66,9 @@ class DynamoInspector:
         self.client.put_item(TableName=self.tables.quizzes, Item=_to_dynamo(item))
         return quiz_id
 
-    def delete_test_items(self, prefix: str | None = None) -> int:
-        """Delete every quiz whose ID starts with ``prefix`` (default: the test prefix).
-
-        Returns how many were deleted. An empty prefix is refused, since it would match
-        every quiz.
-        """
-        prefix = self.settings.test_prefix if prefix is None else prefix
-        if not prefix:
-            raise ValueError("refusing to delete with an empty prefix")
-        pages = self.client.get_paginator("scan").paginate(
-            TableName=self.tables.quizzes,
-            FilterExpression="begins_with(quizId, :p)",
-            ExpressionAttributeValues={":p": {"S": prefix}},
-            ProjectionExpression="quizId",
-        )
-        count = 0
-        for page in pages:
-            for item in page.get("Items", []):
-                self.client.delete_item(
-                    TableName=self.tables.quizzes, Key={"quizId": item["quizId"]}
-                )
-                count += 1
-        return count
+    def delete_quiz(self, quiz_id: str) -> None:
+        """Delete the quiz ``quiz_id`` (one that ``put_quiz`` wrote)."""
+        self.client.delete_item(TableName=self.tables.quizzes, Key={"quizId": {"S": quiz_id}})
 
 
 def wait_for(

@@ -1,0 +1,23 @@
+# Locust cluster: one master (web UI on port 8089) and N workers (--scale worker=N).
+# RUN picks locust/runs/<RUN>.yaml. Run files, config and results are mounted, so a run
+# file or config change needs no rebuild, and results land in system-tests/results/.
+services:
+  master:
+    build:
+      context: ../..
+      dockerfile: system-tests/locust/Dockerfile
+    image: quiz-locust
+    command: ["--master", "--run", "${RUN:-s1-calibration}"]
+    ports:
+      - "8089:8089"
+    volumes: &mounts
+      - ./runs:/app/system-tests/locust/runs:ro
+      - ../config:/app/system-tests/config:ro
+      - ../results:/app/system-tests/results
+
+  worker:
+    image: quiz-locust
+    command: ["--worker", "--master-host", "master", "--run", "${RUN:-s1-calibration}"]
+    volumes: *mounts
+    depends_on:
+      - master

@@ -8,15 +8,15 @@ How to run the tests (local stack, AWS sessions, Locust cluster) is in the separ
 
 Tests are grouped by how much of the backend they need:
 
-| Tier | IDs | Needs |
-|---|---|---|
-| 1 | S1, S6, T3 (socket part) | Merged code today (Hao's server with the stub handler, his Terraform) |
-| 2 | F13-B, F13-W | The DynamoDB server registry |
-| 3 | F2-B, F3, F4, F5, F6-B, F7, F8, F9, F10-B, F11, F12, F15, EH1, EH2, EH4a, EH6, FL5, N1, T2, T3 (host view) | The gameplay handler and the Directory API |
+| Needs | IDs |
+|---|---|
+| A running game server (Hao's stub is enough) | T3 (socket part), F13-B (capacity and connections), S1, S6 |
+| The game server writing its own `Servers` row | F13-W |
+| The gameplay handler and the Directory API | F2-B, F3, F4, F5, F6-B, F7, F8, F9, F10-B, F11, F12, F15, EH1, EH2, EH4a, EH6, FL5, N1, T2, T3 (host view) |
 
 Not written yet: Slots, server crash and restart, edge cases, the large stress runs and the allocation comparison. They need multi-server placement, the Fleet Manager or placement strategies that do not exist yet.
 
-Every test carries its tier marker (`tier1`, `tier2`, `tier3`) and a `test_id(...)` marker with the testing-doc IDs it covers. A test whose target is not reachable is skipped with the reason, so the suite stays green while parts of the backend are missing. The failure tests F1, F3 and F5 of the doc are named `FL1`, `FL3` and `FL5` here, because the functional tests already use those numbers.
+Every test carries a `test_id(...)` marker with the testing-doc IDs it covers. Tests that need more than a running game server carry `needs_gameplay`, `needs_directory` or `needs_servers_row`. A test whose target is not reachable is skipped with the reason, so the suite stays green while parts of the backend are missing. The failure tests F1, F3 and F5 of the doc are named `FL1`, `FL3` and `FL5` here, because the functional tests already use those numbers.
 
 ## Layout
 
@@ -25,9 +25,10 @@ pyproject.toml        dependencies, pytest markers, ruff
 config/               local.yaml, aws.yaml (picked by --target), expectations.yaml
 fixtures/quizzes/     quizzes the tests seed into the Quizzes table
 testkit/              shared code: settings, contract, scoring oracle, clients, bots
-tests/                unit/, connection/, functional/, scenario/, e2e/
-locust/               stress runs (S1 calibration)
-tools/                record_instance_hours.py (S6 and every stress run)
+tests/                connection/, functional/, scenario/, e2e/
+locust/               stress runs: locustfile, orchestrator (master), PlayerUser (workers),
+                      runs/*.yaml (S1 calibration), Dockerfile, docker-compose.yml
+tools/                record_instance_hours.py (S6 baseline and every stress run)
 results/              output, one folder per run (gitignored)
 ```
 
@@ -37,7 +38,7 @@ results/              output, one folder per run (gitignored)
 
 - `--target=local|aws` picks `config/<target>.yaml`. Values marked `TODO(team)` are placeholders until the matching code lands.
 - `--run-slow` runs tests marked `slow` (contract-default timeouts of 10–30 min); they are skipped otherwise.
-- `config/expectations.yaml` holds the expected values for open contract questions (anti-cheat, late answers, extra close codes). A team decision changes one value there, not the tests. Its header lists the assumptions the tests make and the open contract issues.
+- `config/expectations.yaml` holds the expected values for open contract questions (anti-cheat, late answers). A team decision changes one value there, not the tests. Its header lists the assumptions the tests make and the open contract issues.
 - Each test run writes `results/<run_id>/pytest-summary.json`, mapping every test to its testing-doc IDs and outcome.
 
 ## Settings the tests expect

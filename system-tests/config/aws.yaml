@@ -14,7 +14,7 @@ directory:
 dynamodb:
   region: us-east-1
   endpoint_url: null                   # real DynamoDB
-  tables:                              # TODO(team): confirm names passed through `server_env`
+  tables:                              # fixed names, see infra/dynamodb/tables.tf
     servers: Servers
     games: Games
     quizzes: Quizzes

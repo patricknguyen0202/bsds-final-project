@@ -14,7 +14,7 @@ import typing
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import yaml
 
@@ -23,6 +23,7 @@ CONFIG_DIR = ROOT / "config"
 RESULTS_DIR = ROOT / "results"
 TARGETS = ("local", "aws")
 HANDLERS = ("stub", "game")  # server.handler: Hao's stub or the real gameplay
+T = TypeVar("T")
 
 
 class SettingsError(ValueError):
@@ -102,22 +103,27 @@ def load_settings(target: str, config_dir: Path = CONFIG_DIR) -> Settings:
     if target not in TARGETS:
         raise SettingsError(f"unknown target {target!r}, expected one of {TARGETS}")
     path = Path(config_dir) / f"{target}.yaml"
-    try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except FileNotFoundError as e:
-        raise SettingsError(f"config file not found: {path}") from e
-
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + f"-{target}"
-    data = {**data, "run_id": run_id, "results_dir": RESULTS_DIR / run_id}
-    settings = _build(Settings, data, path.name, "")
-
+    settings = load_config(Settings, path, run_id=run_id, results_dir=RESULTS_DIR / run_id)
     if settings.target != target:
         raise SettingsError(f"{path.name}: target is {settings.target!r}, expected {target!r}")
     if settings.server.handler not in HANDLERS:
         raise SettingsError(
-            f"{path.name}: server.handler is {settings.server.handler!r}, expected one of {HANDLERS}"
+            f"{path.name}: server.handler is {settings.server.handler!r}, "
+            f"expected one of {HANDLERS}"
         )
     return settings
+
+
+def load_config(cls: type[T], path: Path, **extra: Any) -> T:
+    """Read the YAML file ``path`` into dataclass ``cls``; ``extra`` keys are added to it.
+    Also used for config/expectations.yaml and the Locust run files."""
+    path = Path(path)
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError as e:
+        raise SettingsError(f"config file not found: {path}") from e
+    return _build(cls, {**data, **extra}, path.name, "")
 
 
 def _build(cls: type, data: Any, where: str, path: str) -> Any:

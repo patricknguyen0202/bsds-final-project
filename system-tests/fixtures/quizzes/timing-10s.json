@@ -1,0 +1,18 @@
+{
+  "title": "System test: 2 questions, 10 s each",
+  "defaultTimeLimitSec": 10,
+  "questions": [
+    {
+      "text": "What closes a question when not every player has answered?",
+      "options": ["The host", "The timer", "The Directory", "The Fleet Manager"],
+      "correctIndex": 1,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "How long is the grace period after a question's deadline?",
+      "options": ["None", "500 ms", "5 s", "1 s"],
+      "correctIndex": 3,
+      "timeLimitSec": 10
+    }
+  ]
+}

@@ -1,20 +1,37 @@
-"""Base pytest setup.
+"""Shared pytest setup.
 
 - ``--target=local|aws`` picks ``config/<target>.yaml``; ``--run-slow`` runs ``slow`` tests.
-- Skips: ``slow`` without ``--run-slow``, ``aws_only`` on local, ``local_only`` on aws.
+- Skips: ``slow`` without ``--run-slow``, ``aws_only`` on local, ``local_only`` on aws,
+  ``needs_gameplay`` while ``server.handler`` is ``stub``. Fixtures skip a test whose
+  target is not reachable (``game server not reachable``, ``directory not reachable``,
+  ``dynamodb not reachable``), so the suite stays green while the backend is incomplete.
 - ``@pytest.mark.test_id("F8", ...)`` ties a test to testing-doc IDs. At the end of a
-  run, ``results/<run_id>/pytest-summary.json`` lists every test with its IDs and outcome.
+  run, ``results/<run_id>/pytest-summary.json`` lists every test with its IDs, outcome
+  and, for grouped runs, the result of each ID.
 """
 
 from __future__ import annotations
 
 import json
+import random
+from collections.abc import AsyncIterator, Iterator
+from contextlib import ExitStack
 from datetime import UTC, datetime
 from typing import Any
 
+import httpx
 import pytest
+from botocore.exceptions import BotoCoreError, ClientError
 
+from testkit import messages as m
+from testkit.bots.session import GameSession
+from testkit.checks import Checks
+from testkit.expectations import Expectations, load_expectations
+from testkit.http_client import DirectoryClient, healthz, reachable
 from testkit.settings import TARGETS, Settings, SettingsError, load_settings
+from testkit.transport.aio import AsyncGameSocket
+from testkit.whitebox.dynamo import DynamoInspector
+from tests.helpers import ConnectionGame, GameFactory, seeded_quiz
 
 SETTINGS_KEY = pytest.StashKey[Settings]()
 TEST_IDS_KEY = pytest.StashKey[dict[str, list[str]]]()
@@ -36,24 +53,143 @@ def pytest_configure(config: pytest.Config) -> None:
     config.stash[RESULTS_KEY] = {}
 
 
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    settings = config.stash[SETTINGS_KEY]
+    run_slow = config.getoption("--run-slow")
+    test_ids = config.stash[TEST_IDS_KEY]
+    skips = {
+        "slow": (not run_slow, "slow test: use --run-slow"),
+        "aws_only": (settings.target != "aws", "aws only"),
+        "local_only": (settings.target != "local", "local only"),
+        "needs_gameplay": (
+            settings.server.handler == "stub",
+            "needs the gameplay handler; server.handler is stub",
+        ),
+    }
+    for item in items:
+        test_ids[item.nodeid] = [i for mk in item.iter_markers("test_id") for i in mk.args]
+        for marker, (skip, reason) in skips.items():
+            if skip and marker in item.keywords:
+                item.add_marker(pytest.mark.skip(reason=reason))
+
+
+# ---- shared fixtures ----
+
+
 @pytest.fixture(scope="session")
 def settings(pytestconfig: pytest.Config) -> Settings:
     """Settings of the target this run uses."""
     return pytestconfig.stash[SETTINGS_KEY]
 
 
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    target = config.stash[SETTINGS_KEY].target
-    run_slow = config.getoption("--run-slow")
-    test_ids = config.stash[TEST_IDS_KEY]
-    for item in items:
-        test_ids[item.nodeid] = [i for m in item.iter_markers("test_id") for i in m.args]
-        if "slow" in item.keywords and not run_slow:
-            item.add_marker(pytest.mark.skip(reason="slow test: use --run-slow"))
-        if "aws_only" in item.keywords and target != "aws":
-            item.add_marker(pytest.mark.skip(reason="aws only"))
-        if "local_only" in item.keywords and target != "local":
-            item.add_marker(pytest.mark.skip(reason="local only"))
+@pytest.fixture(scope="session")
+def expectations() -> Expectations:
+    return load_expectations()
+
+
+@pytest.fixture(scope="session")
+def game_server(settings: Settings) -> dict[str, Any]:
+    """The configured game server's ``/healthz`` body; skips unless it answers 200 ``ok``
+    (503 while starting or draining counts as not ready)."""
+    try:
+        r = healthz(settings.server.http_url)
+    except httpx.HTTPError as e:
+        pytest.skip(f"game server not reachable: {settings.server.http_url} ({e})")
+    if r.status != 200 or not isinstance(r.body, dict) or r.body.get("status") != "ok":
+        pytest.skip(f"game server not reachable: /healthz {r.status} {r.body}")
+    return r.body
+
+
+@pytest.fixture(scope="session")
+def directory(settings: Settings) -> str:
+    """The Directory API base URL; skips if ``GET /quizzes`` gets no HTTP answer."""
+    why = reachable(settings.directory.url, "/quizzes")
+    if why:
+        pytest.skip(f"directory not reachable: {settings.directory.url} ({why})")
+    return settings.directory.url
+
+
+@pytest.fixture(scope="session")
+def dynamo(settings: Settings) -> DynamoInspector:
+    """DynamoDB inspector; skips if the Quizzes table cannot be read."""
+    inspector = DynamoInspector(settings.dynamodb)
+    try:
+        inspector.client.describe_table(TableName=settings.dynamodb.tables.quizzes)
+    except (BotoCoreError, ClientError) as e:
+        pytest.skip(f"dynamodb not reachable: {e}")
+    return inspector
+
+
+@pytest.fixture
+def checks(request: pytest.FixtureRequest) -> Iterator[Checks]:
+    """Per-ID soft checks for a grouped run, from the test's ``test_id`` marker."""
+    ids = [i for mk in request.node.iter_markers("test_id") for i in mk.args]
+    c = Checks(ids)
+    yield c
+    request.node.user_properties.append(("checks", c.summary()))
+
+
+@pytest.fixture
+async def game_factory(
+    expectations: Expectations,
+    game_server: dict[str, Any],
+    directory: str,
+    dynamo: DynamoInspector,
+) -> AsyncIterator[GameFactory]:
+    """``await make(quiz="test-3q", max_players=None, claim=True, players=())``: seeds the
+    quiz (tests may write their own quizzes), creates the game, claims it and joins the
+    players. Teardown ends every game still running, closes sockets, deletes the quizzes."""
+    sessions: list[GameSession] = []
+    with ExitStack() as quizzes:
+        async with DirectoryClient(directory) as client:
+
+            async def make(
+                quiz: str = "test-3q",
+                max_players: int | None = None,
+                claim: bool = True,
+                players: tuple[str, ...] | list[str] = (),
+            ) -> GameSession:
+                quiz_id, data = quizzes.enter_context(seeded_quiz(dynamo, quiz))
+                s = await GameSession.new(
+                    client, data, quiz_id, min_response_ms=expectations.scoring_min_response_ms,
+                    max_players=max_players, claim=claim, players=players,
+                )  # fmt: skip
+                sessions.append(s)
+                return s
+
+            yield make
+            for s in sessions:
+                await s.close()
+
+
+@pytest.fixture
+async def connection_game(
+    settings: Settings, game_server: dict[str, Any], request: pytest.FixtureRequest
+) -> AsyncIterator[ConnectionGame]:
+    """A claimed game for connection-level tests. Against the stub (any PIN works) it is a
+    random PIN claimed with any token; against the real handler it is a game created
+    through the Directory. The host socket stays open for the whole test: the stub forgets
+    a PIN (and its rejoin tokens) once nobody is connected to it."""
+    if settings.server.handler == "stub":
+        pin = f"{random.randrange(10**6):06d}"
+        host = await AsyncGameSocket.connect(settings.server.ws_url, name="host")
+        await host.send(m.host_claim(pin, "stub-host-token"))
+        await host.expect("claimed")
+        yield ConnectionGame(settings.server.ws_url, pin, host)
+        await host.close()
+        return
+
+    url = request.getfixturevalue("directory")
+    dynamo: DynamoInspector = request.getfixturevalue("dynamo")
+    with seeded_quiz(dynamo) as (quiz_id, data):
+        async with DirectoryClient(url) as client:
+            s = await GameSession.new(client, data, quiz_id)
+            assert s.host is not None and s.host.sock is not None
+            yield ConnectionGame(s.ws_url, s.pin, s.host.sock)
+            await s.close()
+
+
+# ---- result summary ----
 
 
 @pytest.hookimpl(wrapper=True)
@@ -73,8 +209,8 @@ def _record(results: dict[str, dict[str, Any]], report: pytest.TestReport) -> No
         entry["outcome"] = "skipped"
         if isinstance(report.longrepr, tuple):
             entry["reason"] = report.longrepr[2].removeprefix("Skipped: ")
-    if report.when == "call" and report.user_properties:
-        entry["properties"] = dict(report.user_properties)  # e.g. per-ID results of a grouped run
+    if report.user_properties:
+        entry["properties"] = dict(report.user_properties)  # e.g. per-ID checks, timings
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:
