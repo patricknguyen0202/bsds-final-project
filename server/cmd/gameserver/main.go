@@ -9,6 +9,11 @@
 //	VERSION       Docker image tag reported in /healthz (default dev)
 //	LOCAL=1       skip EC2 metadata; use serverId local-<hostname> and ws://localhost:PORT
 //	PUBLIC_HOST   override the host in the advertised address
+//	SERVERS_TABLE, GAMES_TABLE   DynamoDB table names (default Servers, Games)
+//	AWS_ENDPOINT_URL   DynamoDB Local, e.g. http://localhost:8000
+//
+// With LOCAL=1 and no AWS_ENDPOINT_URL, registration and heartbeats are only
+// logged and no DynamoDB is needed.
 package main
 
 import (
@@ -23,6 +28,7 @@ import (
 	"time"
 
 	"github.com/patricknguyen0202/bsds-final-project/server/internal/lifecycle"
+	"github.com/patricknguyen0202/bsds-final-project/server/internal/store"
 	"github.com/patricknguyen0202/bsds-final-project/server/internal/stub"
 	"github.com/patricknguyen0202/bsds-final-project/server/internal/ws"
 )
@@ -57,8 +63,10 @@ func main() {
 	// Gameplay plugs in here. Until it exists, the stub handler answers
 	// connection-level messages so the layer can be tested and load tested.
 	handler := stub.New()
-	// Storage plugs in here: replace LogRegistry with the DynamoDB registry (W2/W8).
-	var registry lifecycle.Registry = lifecycle.LogRegistry{Quiet: true}
+	registry, err := newRegistry(ctx)
+	if err != nil {
+		log.Fatalf("registry: %v", err)
+	}
 
 	cfg := ws.DefaultConfig()
 	cfg.MaxConns = envInt("MAX_CONNS", capacity+1000)
@@ -113,6 +121,15 @@ func main() {
 	}
 	_ = httpServer.Shutdown(shutdownCtx)
 	log.Printf("stopped")
+}
+
+// newRegistry returns the DynamoDB registry (W2/W8), or a logging stand-in for
+// a purely local run.
+func newRegistry(ctx context.Context) (lifecycle.Registry, error) {
+	if os.Getenv("LOCAL") == "1" && os.Getenv("AWS_ENDPOINT_URL") == "" {
+		return lifecycle.LogRegistry{Quiet: true}, nil
+	}
+	return store.NewRegistry(ctx, store.TablesFromEnv())
 }
 
 func envStr(name, def string) string {
