@@ -15,6 +15,6 @@ def test_random_quiz_becomes_a_game():
     game = backend.create_game(quiz.quiz_id)
 
     assert game.quiz_id == quiz.quiz_id
-    assert re.fullmatch(r"[A-Z0-9]{6}", game.pin)
+    assert re.fullmatch(r"[0-9]{6}", game.pin)
     assert game.status.value == "CREATED"
     assert game.max_players == 1000

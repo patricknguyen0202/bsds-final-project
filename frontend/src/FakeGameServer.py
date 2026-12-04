@@ -148,7 +148,9 @@ class FakeGameServer:
             await session.conn.close(proto.POLICY_VIOLATION, "First message must be host_claim, join or rejoin")
             return False
         game = self._games.get(msg.get("pin"))
-        if game is None:
+        # The real server only learns about a game from its first host_claim, so until the host
+        # connects (phase CREATED) a join or rejoin gets GAME_NOT_FOUND, the same as an unknown PIN.
+        if game is None or (kind != "host_claim" and game.phase == CREATED):
             return await self._refuse(session, msg, 404, "GAME_NOT_FOUND", "Unknown game", proto.GAME_NOT_FOUND)
         session.game = game
         if kind == "host_claim":
