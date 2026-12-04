@@ -27,8 +27,8 @@ from BackendTypes import (
 from FakeGameServer import FakeGameServer, GameRegistration
 
 PIN_LENGTH = 6
-PIN_CHARS = string.ascii_uppercase + string.digits
-PIN_PATTERN = re.compile(rf"^[{PIN_CHARS}]{{{PIN_LENGTH}}}$")
+PIN_CHARS = string.digits  # api.yaml Pin: ^[0-9]{6}$, leading zeros allowed
+PIN_PATTERN = re.compile(rf"^[0-9]{{{PIN_LENGTH}}}$")
 MAX_PLAYERS_LIMIT = 30000
 FAKE_WS_URL = "ws://fake-game-server:8080/ws"
 GONE_STATUSES = (GameStatus.ENDED, GameStatus.FAILED, GameStatus.EXPIRED)
@@ -185,7 +185,7 @@ class FakeDatabase:
 
     def _find_game(self, pin):
         if not PIN_PATTERN.match(pin):
-            raise ValidationError(f"PIN must be {PIN_LENGTH} uppercase letters or digits")
+            raise ValidationError(f"PIN must be {PIN_LENGTH} digits")
         if pin not in self._games:
             raise NotFoundError(f"Game {pin} not found")
         return self._games[pin]

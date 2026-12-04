@@ -16,10 +16,12 @@ info:
       Auto Scaling group. Each game lives entirely in the memory of one game
       server. Clients connect to it directly over WebSocket (`ws://<ip>:8080/ws`).
 
-    The following parts are internal and have no public API. They are listed under
-    `x-internal` at the end of this file:
-    * the Fleet Manager Lambda (the autoscaler, run by an EventBridge rule every minute)
-    * the server heartbeats written to DynamoDB
+    This file is the wire contract shared by every client and server. How each
+    component implements it is specified separately:
+    * `specs/directory-api.yaml`: the Directory Lambda behind the HTTP routes
+    * `specs/gameplay-websocket.yaml`: the game server (WebSocket gameplay)
+    * `specs/fleet-manager.yaml`: the Fleet Manager autoscaler (no public API)
+    * `docs/data-storage-spec.md`: DynamoDB tables and conditional writes
 
     ## Client flows
     * **Host:** `GET /quizzes`, then `POST /games` (returns `wsUrl` + `hostToken`),
@@ -822,40 +824,17 @@ x-websocket:
     final: { schema: { $ref: '#/components/schemas/WsFinal' }, to: everyone, trigger: game finished }
     error: { schema: { $ref: '#/components/schemas/WsError' }, to: sender, trigger: rejected message }
   closeCodes:
-    1000: Normal closure. The game finished, after `final` was sent.
-    1001: Going away. The server is shutting down; the client should call GET /games/{pin}.
-    1008: Policy violation. The first message was not host_claim / join / rejoin.
-    4001: Invalid token on host_claim or rejoin.
-    4004: Game not found on this server.
-    4008: No identifying first message within 10 s.
-    4009: Superseded. The same host or player connected from a newer socket.
-    4029: Rate limit exceeded repeatedly.
+    '1000': Normal closure. The game finished, after `final` was sent.
+    '1001': Going away. The server is shutting down; the client should call GET /games/{pin}.
+    '1008': Policy violation. The first message was not host_claim / join / rejoin.
+    '1011': Internal error during host_claim (DynamoDB failure or quiz missing). The host retries.
+    '1013': Try again later. The client did not read fast enough (send queue full); the player can rejoin.
+    '4001': Invalid token on host_claim or rejoin.
+    '4004': Game not found on this server.
+    '4008': No identifying first message within 10 s.
+    '4009': Superseded. The same host or player connected from a newer socket.
+    '4029': Rate limit exceeded repeatedly.
 
 # ───────────────── Internal calls (no public API) ─────────────────
-x-internal:
-  fleetManagerInvocations:
-    - source: EventBridge rule rate(1 minute)
-      payload: Standard EventBridge "Scheduled Event" JSON
-    - source: Directory Lambda (asynchronous Lambda Invoke, InvocationType=Event)
-      payload: { trigger: directory, reason: 'SPARE_USED | NO_CAPACITY', pin: '482193' }
-  fleetManagerAwsCalls:
-    - dynamodb:Scan / UpdateItem on Servers and Games (DRAINING, DEAD, FAILED, EXPIRED, emptySince)
-    - autoscaling:DescribeAutoScalingGroups
-    - autoscaling:SetDesiredCapacity (scale out)
-    - autoscaling:TerminateInstanceInAutoScalingGroup (scale in with decrement; dead server without decrement)
-  gameServerAwsCalls:
-    - name: register
-      when: on startup
-      call: dynamodb:PutItem Servers {serverId, address, capacity, reserved=0, status=ACTIVE, version}; mark the server's old games FAILED
-    - name: heartbeat
-      when: every 10 s
-      call: dynamodb:UpdateItem Servers SET heartbeatAt, connected, gameCount
-    - name: claimGame
-      when: host_claim
-      call: dynamodb:GetItem Games[pin] (verify serverId and hostTokenHash), dynamodb:GetItem Quizzes[quizId]; set status LOBBY
-    - name: startGame
-      when: start
-      call: dynamodb:UpdateItem Games status=PLAYING; Servers ADD reserved -(maxPlayers - playerCount)
-    - name: finishGame
-      when: final, or lobby idle 30 min
-      call: dynamodb:BatchWriteItem Results; Games status=ENDED (or EXPIRED); Servers ADD reserved -playerCount
+# Moved: see specs/fleet-manager.yaml, specs/gameplay-websocket.yaml (x-storage)
+# and docs/data-storage-spec.md (writes W1-W8).

@@ -1,0 +1,579 @@
+asyncapi: 3.0.0
+info:
+  title: Game Server WebSocket (data plane gameplay)
+  version: 1.0.0
+  description: |
+    Implementation spec for the **game server**: the Go program in `server/`
+    that holds every game in memory and talks to hosts and players over one
+    WebSocket per client at `ws://<server-ip>:8080/ws`.
+
+    AsyncAPI is the WebSocket counterpart of OpenAPI. This file is written from
+    the **game server's** point of view: `receive` operations are messages
+    clients send to the server, and `send` operations are messages the server
+    sends to clients.
+
+    ## How this file relates to the others
+    | File | What it defines |
+    |---|---|
+    | `api.yaml` | The JSON format of every message (`components/schemas/Ws*`). The messages below reference it, so formats are defined once. |
+    | `docs/data-storage-spec.md` | The DynamoDB writes the server makes: W2 (register) and W8 (heartbeat), already built, plus W3, W4 and W5 to build. |
+    | `frontend/src/FakeGameServer.py` | The reference implementation. When this file and the fake disagree, `x-differences-from-fake` lists why. |
+    | `server/README.md` | The connection layer that already exists. |
+
+    ## What is built and what must be built
+    | Part | Status | Where |
+    |---|---|---|
+    | Connection layer: upgrade, first-message timeout, ping/pong, rate limit, slow clients, broadcast, graceful shutdown | **Done** | `server/internal/ws` |
+    | Registration (W2), heartbeat (W8), `/healthz` | **Done** | `server/internal/lifecycle`, `server/internal/store` |
+    | **Gameplay handler**: everything in `x-gameplay` and `components/messages` | **To build** | New package (for example `server/internal/game`). It implements `ws.Handler` and `lifecycle.GameStats` and replaces `stub.New()` in `cmd/gameserver/main.go`. |
+    | **Storage writes W3, W4, W5** and quiz loading | **To build** | `server/internal/store` |
+
+defaultContentType: application/json
+
+servers:
+  gameServer:
+    host: '{serverIp}:8080'
+    protocol: ws
+    description: One EC2 game server. Clients use the `wsUrl` returned by the Directory.
+    variables:
+      serverIp:
+        default: 3.91.20.14
+        description: Public IPv4 of the instance (Servers.address).
+  local:
+    host: localhost:8080
+    protocol: ws
+    description: '`LOCAL=1 go run ./cmd/gameserver` (add AWS_ENDPOINT_URL for DynamoDB Local).'
+
+channels:
+  gameSocket:
+    address: /ws
+    title: Game socket
+    description: |
+      One connection per host or player. The first message must identify the
+      client (`host_claim`, `join` or `rejoin`). The connection then belongs to
+      that game until it closes. Every frame is one JSON text message with a
+      `type` field.
+    messages:
+      host_claim: { $ref: '#/components/messages/host_claim' }
+      join: { $ref: '#/components/messages/join' }
+      rejoin: { $ref: '#/components/messages/rejoin' }
+      start: { $ref: '#/components/messages/start' }
+      next: { $ref: '#/components/messages/next' }
+      end: { $ref: '#/components/messages/end' }
+      answer: { $ref: '#/components/messages/answer' }
+      claimed: { $ref: '#/components/messages/claimed' }
+      joined: { $ref: '#/components/messages/joined' }
+      snapshot: { $ref: '#/components/messages/snapshot' }
+      lobby: { $ref: '#/components/messages/lobby' }
+      question: { $ref: '#/components/messages/question' }
+      host_question: { $ref: '#/components/messages/host_question' }
+      answer_ack: { $ref: '#/components/messages/answer_ack' }
+      progress: { $ref: '#/components/messages/progress' }
+      results: { $ref: '#/components/messages/results' }
+      host_results: { $ref: '#/components/messages/host_results' }
+      final: { $ref: '#/components/messages/final' }
+      error: { $ref: '#/components/messages/error' }
+    bindings:
+      ws:
+        method: GET
+        bindingVersion: 0.1.0
+
+# ═══════════════════════════ Operations ═══════════════════════════
+operations:
+  # ----- client -> server -----
+  receiveHostClaim:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Host attaches to their game (first connection or reconnect).
+    messages: [{ $ref: '#/channels/gameSocket/messages/host_claim' }]
+    reply:
+      channel: { $ref: '#/channels/gameSocket' }
+      messages:
+        - { $ref: '#/channels/gameSocket/messages/claimed' }
+        - { $ref: '#/channels/gameSocket/messages/error' }
+  receiveJoin:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: A new player joins a game in LOBBY.
+    messages: [{ $ref: '#/channels/gameSocket/messages/join' }]
+    reply:
+      channel: { $ref: '#/channels/gameSocket' }
+      messages:
+        - { $ref: '#/channels/gameSocket/messages/joined' }
+        - { $ref: '#/channels/gameSocket/messages/error' }
+  receiveRejoin:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: A returning player reconnects with their token.
+    messages: [{ $ref: '#/channels/gameSocket/messages/rejoin' }]
+    reply:
+      channel: { $ref: '#/channels/gameSocket' }
+      messages:
+        - { $ref: '#/channels/gameSocket/messages/snapshot' }
+        - { $ref: '#/channels/gameSocket/messages/error' }
+  receiveStart:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Host starts the game. The result is a `question` broadcast, not a direct reply.
+    messages: [{ $ref: '#/channels/gameSocket/messages/start' }]
+  receiveNext:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Host opens the next question, or finishes the game after the last one.
+    messages: [{ $ref: '#/channels/gameSocket/messages/next' }]
+  receiveEnd:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Host ends the game early.
+    messages: [{ $ref: '#/channels/gameSocket/messages/end' }]
+  receiveAnswer:
+    action: receive
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: A player answers the open question.
+    messages: [{ $ref: '#/channels/gameSocket/messages/answer' }]
+    reply:
+      channel: { $ref: '#/channels/gameSocket' }
+      messages:
+        - { $ref: '#/channels/gameSocket/messages/answer_ack' }
+        - { $ref: '#/channels/gameSocket/messages/error' }
+  # ----- server -> client (not direct replies) -----
+  sendLobby:
+    action: send
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Lobby player count to the host, every second.
+    messages: [{ $ref: '#/channels/gameSocket/messages/lobby' }]
+  sendQuestion:
+    action: send
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Question opened. Broadcast to every connected player, and host_question to the host.
+    messages:
+      - { $ref: '#/channels/gameSocket/messages/question' }
+      - { $ref: '#/channels/gameSocket/messages/host_question' }
+  sendProgress:
+    action: send
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Answer count to the host while a question is open.
+    messages: [{ $ref: '#/channels/gameSocket/messages/progress' }]
+  sendResults:
+    action: send
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Question closed. A personal `results` to each connected player, and `host_results` to the host.
+    messages:
+      - { $ref: '#/channels/gameSocket/messages/results' }
+      - { $ref: '#/channels/gameSocket/messages/host_results' }
+  sendFinal:
+    action: send
+    channel: { $ref: '#/channels/gameSocket' }
+    summary: Game over. Sent to everyone, then every socket closes with 1000.
+    messages: [{ $ref: '#/channels/gameSocket/messages/final' }]
+
+# ═══════════════════════════ Messages ═══════════════════════════
+components:
+  messages:
+    # ----- client -> server -----
+    host_claim:
+      name: host_claim
+      title: Host claim
+      payload: { $ref: '../api.yaml#/components/schemas/WsHostClaim' }
+      x-from: host
+      x-allowed: As the first message only.
+      x-handling: |
+        If the PIN is already in memory (host reconnecting):
+          1. hostToken hash != game.hostTokenHash: error 401 INVALID_TOKEN, close 4001.
+          2. phase FINISHED: error 410 GAME_FINISHED, close 1000.
+          3. An older host socket is open: close it with 4009.
+          4. Attach as host, cancel the host-timeout timer, send `claimed`.
+             Then also send `host_question` if phase is QUESTION, or the stored
+             `host_results` if phase is RESULTS.
+        If the PIN is not in memory (first claim):
+          1. GetItem Games[pin] with ConsistentRead=true. No row: error 404
+             GAME_NOT_FOUND, close 4004.
+          2. serverId != this server: error 404 WRONG_SERVER, close 4004.
+          3. SHA-256 hex of hostToken != hostTokenHash: error 401
+             INVALID_TOKEN, close 4001.
+          4. status != CREATED (already terminal, or claimed by a process that
+             has since restarted): error 410 GAME_FINISHED, close 1000.
+          5. GetItem Quizzes[quizId]. Missing: error 500 INTERNAL, close 1011.
+          6. Create the in-memory game (x-gameplay.gameModel) in phase LOBBY
+             and add it to the games map, before W3. Players only try to join
+             after GET /games/{pin} shows LOBBY, which happens after W3, so
+             they never find the game missing.
+          7. W3: Games SET #st = LOBBY, condition serverId = :me AND
+             #st = CREATED. A failed condition means the Fleet Manager expired
+             it in the meantime: remove the game from the map, error 410
+             GAME_FINISHED, close 1000.
+          8. Attach as host, start the lobby tick and the lobby-idle timer,
+             and send `claimed`.
+        Any other DynamoDB error: error 500 INTERNAL, close 1011. The host CLI
+        retries on a new connection.
+        A second claim for the same PIN arriving during steps 1-7 must wait for
+        the first (lock per PIN), then follow the in-memory path. In any other
+        DynamoDB error after step 6, also remove the game from the map.
+    join:
+      name: join
+      title: Join
+      payload: { $ref: '../api.yaml#/components/schemas/WsJoin' }
+      x-from: player
+      x-allowed: As the first message only.
+      x-handling: |
+        Checks in this order. The first failure sends `error` and closes the socket:
+          1. PIN not in memory: 404 GAME_NOT_FOUND, close 4004. The game may
+             still be CREATED; the client checks GET /games/{pin}.
+          2. phase FINISHED: 410 GAME_FINISHED, close 1000.
+          3. phase not LOBBY: 409 JOINING_CLOSED, close 1000.
+          4. username does not match ^[A-Za-z0-9_ .-]{1,20}$: 400 INVALID_USERNAME, close 1000.
+          5. lowercase(username) already in the game: 409 USERNAME_TAKEN, close 1000.
+          6. player count >= maxPlayers: 409 GAME_FULL, close 1000.
+        On success: create the player with playerId (random hex) and token
+        (16 random bytes, base64url), attach the socket, reset the lobby-idle
+        timer, and send `joined`.
+    rejoin:
+      name: rejoin
+      title: Rejoin
+      payload: { $ref: '../api.yaml#/components/schemas/WsRejoin' }
+      x-from: player
+      x-allowed: As the first message only, in any phase except FINISHED.
+      x-handling: |
+          1. PIN not in memory: 404 GAME_NOT_FOUND, close 4004.
+          2. phase FINISHED: 410 GAME_FINISHED, close 1000.
+          3. No player has this token: 401 INVALID_TOKEN, close 4001.
+          4. The player has an older open socket: close it with 4009.
+          5. Attach the socket and send `snapshot`:
+             * timeLeftMs = max(0, timeLimitMs - elapsed) in QUESTION, otherwise null.
+             * answeredCurrent = phase is QUESTION and this player has answered it.
+             * rank = the player's rank from the last closed question, or null in LOBBY.
+               Use the cached rank map (x-gameplay.closeQuestion step 5); never
+               sort 30,000 players for one rejoin.
+          Look up tokens in a map (token -> player), not a scan.
+    start:
+      name: start
+      title: Start
+      payload: { $ref: '../api.yaml#/components/schemas/WsStart' }
+      x-from: host
+      x-handling: |
+          * Sent by a player: 403 NOT_HOST.
+          * phase not LOBBY, or 0 players: 409 WRONG_PHASE.
+          * Otherwise: stop the lobby tick and lobby-idle timer, run W4 in the
+            background (x-storage), and open question 0 (x-gameplay.openQuestion).
+    next:
+      name: next
+      title: Next
+      payload: { $ref: '../api.yaml#/components/schemas/WsNext' }
+      x-from: host
+      x-handling: |
+          * Sent by a player: 403 NOT_HOST.
+          * phase not RESULTS: 409 WRONG_PHASE.
+          * More questions left: open qIndex + 1. After the last question: finish(COMPLETED).
+    end:
+      name: end
+      title: End
+      payload: { $ref: '../api.yaml#/components/schemas/WsEnd' }
+      x-from: host
+      x-handling: |
+          * Sent by a player: 403 NOT_HOST.
+          * phase FINISHED: 410 GAME_FINISHED.
+          * Otherwise: finish(HOST_ENDED), from any phase.
+    answer:
+      name: answer
+      title: Answer
+      payload: { $ref: '../api.yaml#/components/schemas/WsAnswer' }
+      x-from: player
+      x-handling: |
+        Checks in this order. The first failure sends `error`; the socket stays open:
+          1. Sent by the host: 403 NOT_PLAYER.
+          2. phase not QUESTION: 409 WRONG_PHASE.
+          3. choice not an integer 0-3 (booleans rejected): 400 INVALID_CHOICE.
+          4. qIndex != the open question: 409 WRONG_QUESTION.
+          5. Already answered this question: 409 ALREADY_ANSWERED.
+          6. elapsedMs > timeLimitMs + ANSWER_GRACE_MS: 410 DEADLINE_PASSED.
+          7. responseMs not an integer >= 0: 422 INVALID_RESPONSE_TIME.
+          8. STRICT_TIMING and responseMs > elapsedMs + RESPONSE_SLACK_MS: 422 INVALID_RESPONSE_TIME.
+        elapsedMs is measured with a monotonic clock from when the question was
+        opened (x-gameplay.openQuestion).
+        On success: store (choice, responseMs), send `answer_ack`, send
+        `progress` if it is due, then run the early-finish check.
+        Points are calculated when the question closes, not here.
+
+    # ----- server -> client -----
+    claimed:
+      name: claimed
+      payload: { $ref: '../api.yaml#/components/schemas/WsClaimed' }
+      x-to: host
+      x-sentWhen: A successful host_claim. qIndex is null in LOBBY.
+    joined:
+      name: joined
+      payload: { $ref: '../api.yaml#/components/schemas/WsJoined' }
+      x-to: player
+      x-sentWhen: A successful join.
+    snapshot:
+      name: snapshot
+      payload: { $ref: '../api.yaml#/components/schemas/WsSnapshot' }
+      x-to: player
+      x-sentWhen: A successful rejoin.
+    lobby:
+      name: lobby
+      payload: { $ref: '../api.yaml#/components/schemas/WsLobby' }
+      x-to: host
+      x-sentWhen: Every LOBBY_TICK_MS while phase is LOBBY and the host is connected. connectedCount counts players with an open socket.
+    question:
+      name: question
+      payload: { $ref: '../api.yaml#/components/schemas/WsQuestion' }
+      x-to: every connected player (one prepared frame)
+      x-sentWhen: start or next opens a question. sentAt is wall-clock epoch ms, used only by load tests.
+    host_question:
+      name: host_question
+      payload: { $ref: '../api.yaml#/components/schemas/WsHostQuestion' }
+      x-to: host
+      x-sentWhen: A question opens, and again when the host reconnects during QUESTION.
+    answer_ack:
+      name: answer_ack
+      payload: { $ref: '../api.yaml#/components/schemas/WsAnswerAck' }
+      x-to: the answering player
+      x-sentWhen: An answer passed every check.
+    progress:
+      name: progress
+      payload: { $ref: '../api.yaml#/components/schemas/WsProgress' }
+      x-to: host
+      x-sentWhen: After an accepted answer, at most once per PROGRESS_INTERVAL_MS. timeLeftMs = max(0, timeLimitMs - elapsedMs).
+    results:
+      name: results
+      payload: { $ref: '../api.yaml#/components/schemas/WsResults' }
+      x-to: each connected player (personal; not a prepared frame)
+      x-sentWhen: The question closes (x-gameplay.closeQuestion).
+    host_results:
+      name: host_results
+      payload: { $ref: '../api.yaml#/components/schemas/WsHostResults' }
+      x-to: host
+      x-sentWhen: The question closes. Keep the last one and resend it when the host reconnects during RESULTS.
+    final:
+      name: final
+      payload: { $ref: '../api.yaml#/components/schemas/WsFinal' }
+      x-to: host (without yourRank or yourScore) and each connected player
+      x-sentWhen: finish(reason). Then CloseWith(1000), which the connection layer delivers after `final`.
+    error:
+      name: error
+      payload: { $ref: '../api.yaml#/components/schemas/WsError' }
+      x-to: the sender of the rejected message
+      x-sentWhen: A message is rejected. reqId and requestType echo the rejected message. Codes and statuses are listed in each client message's x-handling.
+
+# ═══════════════════════════ Configuration ═══════════════════════════
+x-configuration:
+  existing:
+    PORT: 8080
+    CAPACITY: 32000
+    MAX_CONNS: CAPACITY + 1000
+    VERSION: dev
+    LOCAL: 'unset. 1 skips EC2 metadata'
+    PUBLIC_HOST: unset
+    SERVERS_TABLE: Servers
+    GAMES_TABLE: Games
+    AWS_ENDPOINT_URL: unset (DynamoDB Local)
+  new:
+    QUIZZES_TABLE: { default: Quizzes }
+    RESULTS_TABLE: { default: Results }
+    STRICT_TIMING: { default: 'true', description: 'false skips answer check 8, so bots can send any responseMs (architecture doc: "must be able to be disabled for testing").' }
+    ANSWER_GRACE_MS: { default: 1000, description: The question closes at timeLimitMs + this. }
+    RESPONSE_SLACK_MS: { default: 500 }
+    LOBBY_TICK_MS: { default: 1000 }
+    PROGRESS_INTERVAL_MS: { default: 500 }
+    HOST_TIMEOUT_SEC: { default: 600, description: The host gone this long ends the game with HOST_TIMEOUT. }
+    LOBBY_IDLE_TIMEOUT_SEC: { default: 1800, description: A lobby with no join and no host command this long ends with LOBBY_TIMEOUT. }
+    RESULTS_TOP_N: { default: 100, description: Rows written to Results (data spec). }
+    TERMINAL_TTL_SEC: { default: 604800 }
+
+# ═══════════════════ Connection layer (already built) ═══════════════════
+x-connection-layer:
+  status: Done in server/internal/ws. Listed so the gameplay code knows what it can rely on.
+  guarantees:
+    - The handler only sees JSON text frames with a `type`. Bad frames get 400 INVALID_MESSAGE, and before the first message also close 1008.
+    - The first message passed to the handler is always host_claim, join or rejoin. Nothing in 10 s gives close 4008.
+    - Frames larger than 4096 bytes close the socket.
+    - More than 20 messages/s gives one RATE_LIMITED (429) per second. Three seconds in a row closes with 4029.
+    - Ping every 20 s. No pong and no message for 45 s means the socket is gone, and OnClose runs.
+    - A socket whose 64-frame send queue is full is closed with 1013 (or dropped), and OnClose runs. The player keeps their state.
+    - SIGTERM makes /healthz return draining, new upgrades get 503, and every socket gets close 1001.
+    - OnMessage calls for one socket arrive in order. Calls for different sockets run concurrently.
+  apiForTheHandler:
+    - c.SetSession(v) / c.Session() to attach the host or player to the socket
+    - c.Send(v) for personal messages (non-blocking)
+    - ws.Prepare(v) once, then ws.Broadcast(conns, pm) for `question` (non-blocking)
+    - c.CloseWith(code, reason), delivered after already queued messages
+    - lifecycle.GameStats { ActiveGames() int; Reserved() int } for heartbeats and /healthz
+  httpEndpoints:
+    /ws: Upgrade responses 101, 400, 426, 503 (+ Retry-After). See api.yaml paths./ws.
+    /healthz: 200 when ok; 503 when starting or draining. Body is api.yaml `Health`. See api.yaml paths./healthz.
+
+x-close-codes:
+  '1000': Normal. After `final`, or after a refused join, rejoin or claim (see x-handling).
+  '1001': Server shutting down. The client calls GET /games/{pin}.
+  '1008': First message was not host_claim, join or rejoin, or was not valid JSON.
+  '1011': Internal server error during host_claim (DynamoDB or quiz missing). The host retries.
+  '1013': The client was too slow to read (send queue full). The player can rejoin.
+  '4001': Invalid host or player token.
+  '4004': GAME_NOT_FOUND or WRONG_SERVER.
+  '4008': No identifying first message within 10 s.
+  '4009': Superseded by a newer socket for the same host or player.
+  '4029': Rate limit exceeded three seconds in a row.
+
+# ═══════════════════════════ Gameplay rules ═══════════════════════════
+x-gameplay:
+  gameModel: |
+    Server:   games map[pin]*Game, guarded by a mutex used only to add and remove games.
+    Game:     mu sync.Mutex (guards everything below), pin, gameId, quizId,
+              quizTitle, questions []Question{text, options[4], correctIndex, timeLimitSec},
+              maxPlayers, hostTokenHash, reservedSlots, phase (LOBBY|QUESTION|RESULTS|FINISHED),
+              qIndex (-1 before the first question), qStartedAt (monotonic),
+              qTimer, lobbyTicker, lobbyIdleTimer, hostTimeoutTimer, lastProgressAt,
+              host *ws.Conn (nil when disconnected), lastHostResults,
+              players map[lowercase username]*Player, byToken map[token]*Player,
+              rankByPlayer map[playerId]int (cached at each closeQuestion).
+    Player:   playerId, username, token, conn *ws.Conn (nil when disconnected),
+              score, answer *{choice, responseMs} for the open question,
+              points earned on the last closed question.
+    Session:  stored with c.SetSession: {game, role host|player, player}.
+  concurrency: |
+    Lock game.mu for every OnMessage, OnClose and timer callback of that game,
+    and do all state changes and Sends inside the lock. Send and Broadcast
+    never block, so holding the lock while sending is safe. Timer callbacks
+    must re-check that they are still current (same phase and qIndex) after
+    taking the lock, because a timer can fire just after the question closed
+    early. DynamoDB calls are never made while holding game.mu (W3 happens
+    before the game exists; W4 and W5 run in goroutines).
+  stateMachine:
+    - { from: (none), event: host_claim (first), to: LOBBY, actions: 'W3, create game, lobby tick, lobby-idle timer' }
+    - { from: LOBBY, event: start (>= 1 player), to: QUESTION, actions: 'W4 (background), openQuestion(0)' }
+    - { from: QUESTION, event: 'timer, or every connected player answered', to: RESULTS, actions: closeQuestion }
+    - { from: RESULTS, event: next (more questions), to: QUESTION, actions: 'openQuestion(qIndex + 1)' }
+    - { from: RESULTS, event: next (last question), to: FINISHED, actions: finish(COMPLETED) }
+    - { from: 'LOBBY, QUESTION, RESULTS', event: end, to: FINISHED, actions: finish(HOST_ENDED) }
+    - { from: 'LOBBY, QUESTION, RESULTS', event: host gone HOST_TIMEOUT_SEC, to: FINISHED, actions: finish(HOST_TIMEOUT) }
+    - { from: LOBBY, event: idle LOBBY_IDLE_TIMEOUT_SEC, to: FINISHED, actions: finish(LOBBY_TIMEOUT) }
+  openQuestion: |
+    1. phase = QUESTION, qIndex = i, qStartedAt = now (monotonic), lastProgressAt = 0.
+    2. Clear every player's answer.
+    3. pm = ws.Prepare(question{qIndex, questionCount, timeLimitMs, sentAt}),
+       then ws.Broadcast(connected players' sockets, pm).
+    4. Send host_question to the host if connected.
+    5. qTimer = AfterFunc(timeLimitMs + ANSWER_GRACE_MS, closeQuestion(i, TIMER)).
+  earlyFinish: |
+    Run after every accepted answer and in OnClose of a player during QUESTION:
+    if at least one player is connected and every connected player has
+    answered, closeQuestion(qIndex, ALL_ANSWERED). With no connected players,
+    the timer closes the question.
+  closeQuestion: |
+    closeQuestion(i, closedBy):
+    1. Return unless phase == QUESTION and qIndex == i (this makes it run once).
+    2. phase = RESULTS. Stop qTimer.
+    3. For each player: points = 0. If they answered:
+         distribution[choice]++, answered++.
+         If choice == correctIndex:
+           points = clamp(round(1000 * (1 - responseMs / (2 * timeLimitMs))), 0, 1000)
+       score += points.
+    4. Leaderboard: sort players by (score descending, lowercase username ascending).
+       Competition rank: equal scores share a rank (1, 2, 2, 4).
+    5. Cache rankByPlayer and the top 5.
+    6. Send each connected player their `results` (yourChoice is null if they did not answer).
+    7. Build `host_results` (closedBy, isLastQuestion = i == last), store it as
+       lastHostResults, and send it to the host if connected.
+  finish: |
+    finish(reason):
+    1. Return if phase == FINISHED. Set phase = FINISHED and stop every timer.
+    2. Leaderboard as in closeQuestion step 4 (scores do not change after the last close).
+    3. Send `final` to the host (podium = top 3, leaderboard = top 10, playerCount),
+       then CloseWith(1000).
+    4. Send `final` to each connected player (adds yourRank and yourScore),
+       then CloseWith(1000).
+    5. Start the storage write in a goroutine (x-storage, W5):
+         COMPLETED, HOST_ENDED, HOST_TIMEOUT: ENDED, with the top RESULTS_TOP_N in Results.
+         LOBBY_TIMEOUT: EXPIRED, with no Results rows.
+    6. Remove the game from the games map once W5 succeeds or gives up.
+  disconnects: |
+    OnClose(c):
+      * Player socket, and c is still player.conn: player.conn = nil. If phase
+        is QUESTION, run the early-finish check.
+      * Host socket, and c is still game.host: host = nil. Start
+        hostTimeoutTimer (HOST_TIMEOUT_SEC). A later host_claim cancels it.
+      * A superseded socket (no longer the current one) changes nothing.
+    While the host is away, the game keeps running (decided: same as the
+    fake): question timers still fire and questions close, and `next` simply
+    waits for the host to come back. There is no pause, so api.yaml has no
+    `paused` or `resumed` messages.
+  stats: |
+    lifecycle.GameStats:
+      ActiveGames() = games in the map whose phase is not FINISHED
+      Reserved()    = sum of reservedSlots over those games
+                      (maxPlayers until start, player count after start)
+
+# ═══════════════════════════ Storage ═══════════════════════════
+x-storage:
+  rule: |
+    Gameplay never waits on DynamoDB, except the first host_claim, which must
+    read the game. W4 and W5 run in goroutines with retries. A storage failure
+    is logged and never changes what players see.
+  calls:
+    - id: claim
+      when: First host_claim
+      do: 'GetItem Games[pin] (ConsistentRead), GetItem Quizzes[quizId], then W3: UpdateItem Games SET #st = LOBBY, condition serverId = :me AND #st = CREATED.'
+    - id: start
+      when: start
+      do: |
+        W4 TransactWriteItems:
+          Games SET #st = PLAYING, reservedSlots = :n,
+            condition serverId = :me AND #st = LOBBY AND reservedSlots = :max
+          Servers SET reserved = reserved - :delta, condition reserved >= :delta
+        :n = player count, :max = maxPlayers, :delta = :max - :n.
+        Set game.reservedSlots = :n in memory right away.
+        Retry TransactionConflict up to 3 times. A failed condition is logged
+        and ignored; the game continues.
+    - id: finish
+      when: finish(reason)
+      do: |
+        1. ENDED only: BatchWriteItem Results with the top RESULTS_TOP_N:
+           {gameId, position 1..N, rank, username, score, ttl = now + TERMINAL_TTL_SEC},
+           25 items per batch, retrying UnprocessedItems.
+        2. W5 TransactWriteItems:
+             Games SET #st = :terminal, endedAt = :now, playerCount = :pc,
+               reservedSlots = 0, #ttl = :ttl,
+               condition serverId = :me AND #st IN (:from) AND reservedSlots = :held
+             Servers SET reserved = reserved - :held, condition reserved >= :held
+           ENDED comes from (LOBBY, PLAYING); EXPIRED comes from (LOBBY).
+           :held is the game's reservedSlots as stored in DynamoDB (maxPlayers if W4 failed).
+        3. Retry with backoff (1, 2, 4, 8, 16 s). If W5 still fails, log an
+           error; the slots stay reserved until this server restarts.
+  existing:
+    - W2 Register and W8 Heartbeat are built (server/internal/store/registry.go).
+
+# ═══════════════════ Differences from the fake server ═══════════════════
+x-differences-from-fake:
+  - The fake does not run the early-finish check when a player disconnects. The real server does (architecture doc).
+  - The fake has no host-timeout, lobby-idle timeout, STRICT_TIMING switch, close 1011 or close 1013.
+  - The fake sorts all players on every rejoin to compute the rank. The real server uses the rank cached at the last close.
+x-matched-in-fake:
+  - PINs are 6 digits in both (api.yaml Pin).
+  - A join or rejoin before the host's first host_claim gets GAME_NOT_FOUND and close 4004 in both. The player client polls GET /games/{pin} every 2 s while the status is CREATED (up to 60 s), then joins.
+  - The game keeps running while the host is disconnected in both. The architecture doc's "timers halt" line is superseded.
+
+# ═══════════════════════════ Tests ═══════════════════════════
+x-acceptance-tests:
+  conformance: |
+    The Python clients in frontend/ already speak this protocol against
+    FakeGameServer. Point them at the Go server to check that both behave the
+    same: run DynamoDB Local, seed a quiz, write a CREATED Games item for
+    serverId local-<hostname> (or run the Directory locally), start
+    `LOCAL=1 AWS_ENDPOINT_URL=http://localhost:8000 go run ./cmd/gameserver`,
+    and connect the host and player CLIs (or frontend/test/simulate.py bots) to
+    ws://localhost:8080/ws.
+  goUnitTests:
+    - Join refusals in order (GAME_NOT_FOUND, JOINING_CLOSED, INVALID_USERNAME, USERNAME_TAKEN case-insensitive, GAME_FULL) with the right close codes.
+    - Answer checks 1-8 each produce the listed code. STRICT_TIMING=false skips check 8 only.
+    - Scoring at responseMs 0 (1000), timeLimitMs (500) and wrong answers (0). Ties share a rank (1, 2, 2, 4).
+    - The timer and the last answer racing call closeQuestion once; `results` is sent once per player.
+    - A player disconnecting during QUESTION when everyone else has answered closes the question with ALL_ANSWERED.
+    - Rejoin mid-question gives a snapshot with timeLeftMs and answeredCurrent; the old socket gets 4009.
+    - The host reconnecting during QUESTION gets claimed + host_question; during RESULTS gets claimed + the stored host_results.
+    - Host away HOST_TIMEOUT_SEC (shortened in the test) gives final HOST_TIMEOUT; an idle lobby gives LOBBY_TIMEOUT.
+    - Storage against DynamoDB Local - W3 moves CREATED to LOBBY once; W4 shrinks reserved once; W5 writes Results and releases slots exactly once; Servers.reserved returns to 0 after a game.
+  load: |
+    With STRICT_TIMING=false and 30,000 bots: measure join time, broadcast
+    spread (receive time - sentAt), answer_ack p50/p99, and CPU and memory, as
+    in the earlier connection capacity test.

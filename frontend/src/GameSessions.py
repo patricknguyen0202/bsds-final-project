@@ -18,13 +18,15 @@ import time
 import uuid
 
 import GameProtocol as proto
-from BackendTypes import BackendError, GameGoneError, GameRejectedError, NotFoundError
+from BackendTypes import BackendError, GameGoneError, GameRejectedError, GameStatus, NotFoundError
 from GameConnection import SocketClosed
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_MAX_REJOINS = 3
 DEFAULT_REJOIN_DELAY_SEC = 1.0
+DEFAULT_HOST_WAIT_SEC = 60.0  # how long a joining player waits for the host to connect
+DEFAULT_HOST_POLL_SEC = 2.0   # specs/directory-api.yaml: while CREATED, look the game up again ~2 s later
 
 
 def _rejection(message):
@@ -273,13 +275,16 @@ class PlayerSession(_Client):
     """A player: looks up the game, joins, answers each question, and rejoins after a drop."""
 
     def __init__(self, backend, pin, username, *, clicker=None, on_event=None,
-                 max_rejoins=DEFAULT_MAX_REJOINS, rejoin_delay_sec=DEFAULT_REJOIN_DELAY_SEC):
+                 max_rejoins=DEFAULT_MAX_REJOINS, rejoin_delay_sec=DEFAULT_REJOIN_DELAY_SEC,
+                 host_wait_sec=DEFAULT_HOST_WAIT_SEC, host_poll_sec=DEFAULT_HOST_POLL_SEC):
         super().__init__(None, username, on_event, connect=self._connect_to_game,
                          max_rejoins=max_rejoins, rejoin_delay_sec=rejoin_delay_sec)
         self.backend = backend
         self.pin = pin
         self.username = username
         self.clicker = clicker or RandomClicker()
+        self.host_wait_sec = host_wait_sec
+        self.host_poll_sec = host_poll_sec
         self.token = None
         self.player_id = None
         self._question = None  # the last question opened, used to work out time left after a rejoin
@@ -292,13 +297,38 @@ class PlayerSession(_Client):
     def _rejoin_request(self):
         return {"type": "rejoin", "pin": self.pin, "token": self.token}, "snapshot"
 
-    async def join(self):
-        """Look up the game, connect to its server, and join as `username`.
+    async def _wait_for_host(self):
+        """Look the game up until its host has connected (status no longer CREATED).
 
-        Raises GameRejectedError if the server refuses (e.g. USERNAME_TAKEN, GAME_FULL),
-        or a BackendError if the game cannot be found or is over. Keeps the token for rejoining.
+        The game server only knows a game once the host has claimed it; joining earlier gets
+        GAME_NOT_FOUND. Returns the GameLookup. Raises GameRejectedError (HOST_NOT_CONNECTED) if
+        the host has not connected within host_wait_sec.
         """
-        self.conn = await self._connect_to_game()
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + self.host_wait_sec
+        notified = False
+        while True:
+            lookup = await asyncio.to_thread(self.backend.get_game, self.pin)
+            if lookup.status is not GameStatus.CREATED:
+                return lookup
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                raise GameRejectedError("The host has not connected to the game yet",
+                                        code="HOST_NOT_CONNECTED", status=404)
+            if not notified:
+                self._notify({"type": "waiting_for_host"})
+                notified = True
+            await asyncio.sleep(min(self.host_poll_sec, remaining))
+
+    async def join(self):
+        """Wait for the host, connect to the game's server, and join as `username`.
+
+        Raises GameRejectedError if the server refuses (e.g. USERNAME_TAKEN, GAME_FULL) or the host
+        never connects, or a BackendError if the game cannot be found or is over. Keeps the token
+        for rejoining.
+        """
+        lookup = await self._wait_for_host()
+        self.conn = await self.backend.open_game_socket(lookup.ws_url)
         joined = await self._request(
             {"type": "join", "pin": self.pin, "username": self.username}, "joined"
         )

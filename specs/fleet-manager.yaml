@@ -1,0 +1,349 @@
+# Fleet Manager specification
+#
+# The Fleet Manager is not an HTTP API, so this is not an OpenAPI file. It uses
+# the same layout idea: a header, the inputs (trigger events, as JSON Schemas
+# under `components`), what the code must do, and what it returns.
+#
+# Related files:
+#   docs/data-storage-spec.md        tables and the conditional writes W5, W6, W7 cited below
+#   infra/game-servers/compute.tf    the Auto Scaling group this Lambda drives
+#   specs/directory-api.yaml         invokes this Lambda when the spare server is used up
+#   specs/gameplay-websocket.yaml    the game servers whose heartbeats this Lambda reads
+
+fleetManagerSpec: 1.0.0
+
+info:
+  title: Fleet Manager (control plane autoscaler)
+  version: 1.0.0
+  description: |
+    A Lambda that runs every minute and reconciles the fleet of game servers.
+    It owns the Auto Scaling group's desired capacity; the group has no scaling
+    policies and every instance has scale-in protection
+    (infra/game-servers/compute.tf).
+
+    Every run performs one full reconcile:
+      1. Dead servers: a heartbeat older than 30 s marks the server DEAD,
+         fails its games and terminates the instance (the group replaces it).
+      2. Stuck instances: an instance that never registered within 10 minutes
+         of launch is terminated.
+      3. Expired games: games still CREATED 10 minutes after creation (the host
+         never connected) become EXPIRED and their slots are released.
+      4. emptySince: record when each server became empty.
+      5. Scale out: keep K (= 1) empty servers ready.
+      6. Scale in: drain and terminate at most one server per run, only one
+         that has been empty for at least 10 minutes and is beyond the K spares.
+      7. Cleanup: delete rows of servers whose instances are gone.
+
+    **Design rule:** the run is idempotent and safe to repeat or to overlap.
+    Every DynamoDB change is a conditional write, so a stale read or a second
+    concurrent run can only make a write fail, never corrupt state. A failed
+    step is logged, and the next run (one minute later) tries again.
+
+# ═══════════════════════════════ Runtime ═══════════════════════════════
+runtime:
+  lambda:
+    name: '{prefix}-fleet-manager'
+    runtime: provided.al2023 (Go, aws-lambda-go) recommended, to share DynamoDB types with server/internal/store. Python 3.12 also works.
+    memorySizeMb: 256
+    timeoutSec: 60
+    role: LabRole
+    reservedConcurrency: |
+      1 if the account allows it, so two runs never overlap. Learner Lab
+      accounts with a concurrency limit of 10 cannot reserve any; skip it
+      there. Overlapping runs are still safe (see the design rule).
+    asyncInvokeConfig:
+      maximumRetryAttempts: 0   # a failed run is repeated by the next scheduled run anyway
+      maximumEventAgeSec: 120
+  schedule:
+    eventBridgeRule: rate(1 minute)
+    target: the Lambda, with input left as the default scheduled event
+  terraform:
+    module: infra/fleet-manager
+    resources:
+      - aws_lambda_function (role = var.lab_role_arn)
+      - aws_lambda_function_event_invoke_config (maximum_retry_attempts = 0)
+      - aws_cloudwatch_event_rule (schedule_expression = "rate(1 minute)", is_enabled = var.enabled)
+      - aws_cloudwatch_event_target
+      - aws_lambda_permission (principal events.amazonaws.com)
+    inputs: [lab_role_arn, asg_name (infra/game-servers output), table and index names (infra/dynamodb outputs)]
+    outputs: [fleet_manager_function_name (used by infra/directory)]
+    note: The `enabled` variable lets the team turn the schedule off during manual tests.
+
+configuration:
+  ASG_NAME: { required: true, description: 'infra/game-servers output asg_name, for example "quiz-game-servers"' }
+  SERVERS_TABLE: { default: Servers }
+  GAMES_TABLE: { default: Games }
+  GAMES_BY_SERVER_INDEX: { default: ServerIdIndex }
+  GAMES_BY_STATUS_INDEX: { default: StatusCreatedAtIndex }
+  SPARE_SERVERS: { default: 1, description: 'K: empty servers to keep ready. Set 0 when idle to save credits.' }
+  MAX_SERVERS: { default: 0, description: Upper bound on desired capacity. 0 means use the group's MaxSize. }
+  HEARTBEAT_DEAD_SEC: { default: 30, description: Must match the Directory's HEARTBEAT_FRESH_SEC. }
+  BOOT_TIMEOUT_SEC: { default: 600, description: An instance with no Servers row this long after launch is stuck. }
+  EMPTY_BEFORE_DRAIN_SEC: { default: 600, description: A server must be empty this long before scale-in may pick it. }
+  CLAIM_TIMEOUT_SEC: { default: 600, description: Must match the Directory's CLAIM_TIMEOUT_SEC. }
+  SCALE_IN_PER_RUN: { default: 1 }
+  TERMINAL_TTL_SEC: { default: 604800, description: ttl = now + this on terminal games (7 days, data spec). }
+  DRY_RUN: { default: false, description: Compute and log every decision but make no writes and no Auto Scaling calls. Overridden per run by the manual trigger. }
+
+awsPermissions:
+  note: All granted by LabRole.
+  actions:
+    - dynamodb:Scan                 # Servers
+    - dynamodb:Query                # Games indexes
+    - dynamodb:GetItem              # Games (re-read before W5)
+    - dynamodb:UpdateItem           # W6 emptySince, W6 DRAINING, W7a, W7b
+    - dynamodb:DeleteItem           # Servers rows of terminated instances
+    - dynamodb:TransactWriteItems   # W5
+    - autoscaling:DescribeAutoScalingGroups
+    - autoscaling:SetDesiredCapacity
+    - autoscaling:TerminateInstanceInAutoScalingGroup
+    - ec2:DescribeInstances         # LaunchTime of instances without a Servers row
+
+# ═════════════════════════════ Triggers ═════════════════════════════
+triggers:
+  - name: scheduled
+    source: EventBridge rule, every minute
+    payload: { $ref: '#/components/schemas/ScheduledEvent' }
+  - name: directory
+    source: Directory Lambda, Invoke with InvocationType=Event (asynchronous)
+    when: The last empty server received a game (SPARE_USED), or no server had room (NO_CAPACITY).
+    payload: { $ref: '#/components/schemas/DirectoryEvent' }
+  - name: manual
+    source: aws lambda invoke --payload '{"trigger":"manual","dryRun":true}'
+    when: Testing and demos.
+    payload: { $ref: '#/components/schemas/ManualEvent' }
+handlingRule: |
+  Every trigger runs the same full reconcile. The payload is only logged; it
+  never changes the decisions (the manual trigger's dryRun is the one
+  exception). Any payload that matches none of the schemas is treated as
+  `scheduled`.
+
+# ═══════════════════════ What one run reads ═══════════════════════
+inputs:
+  - id: servers
+    call: Scan SERVERS_TABLE, ConsistentRead=true, all pages
+  - id: asg
+    call: DescribeAutoScalingGroups(AutoScalingGroupNames=[ASG_NAME])
+    use: DesiredCapacity, MinSize, MaxSize, Instances[{InstanceId, LifecycleState}]
+  - id: launchTimes
+    call: ec2:DescribeInstances(InstanceIds = group instances that have no Servers row)
+    use: LaunchTime. Skip the call when every instance has a row.
+  - id: unclaimedGames
+    call: Query GAMES_BY_STATUS_INDEX, KeyCondition "#st = :created AND createdAt <= :claimCutoff"
+    values: { ':created': CREATED, ':claimCutoff': now - CLAIM_TIMEOUT_SEC }
+
+derived:
+  now: Epoch seconds at the start of the run. Use the same value for every step.
+  fresh(row): row.heartbeatAt >= now - HEARTBEAT_DEAD_SEC
+  groupInstances: |
+    Instances in the group with LifecycleState in
+    {Pending, Pending:Wait, Pending:Proceed, InService}. Terminating and
+    Detaching instances are ignored.
+  activeEmpty: rows with status ACTIVE, fresh and reserved = 0
+  activeBusy: rows with status ACTIVE, fresh and reserved > 0
+  pending: groupInstances whose InstanceId has no Servers row and whose LaunchTime > now - BOOT_TIMEOUT_SEC (still booting)
+  stuck: groupInstances whose InstanceId has no Servers row and whose LaunchTime <= now - BOOT_TIMEOUT_SEC
+  maxServers: MAX_SERVERS if it is > 0, otherwise asg.MaxSize
+  rowsOutsideGroup: |
+    Servers rows whose serverId is not a group instance (for example a
+    `local-...` server pointed at the real tables, or an instance already
+    terminated). These are never passed to an Auto Scaling call.
+
+# ═══════════════════ What one run does (in order) ═══════════════════
+steps:
+  - id: 1
+    name: Dead servers
+    for: rows with status ACTIVE or DRAINING and not fresh
+    do:
+      - 'W7a: UpdateItem Servers SET #st = DEAD, condition #st IN (ACTIVE, DRAINING) AND heartbeatAt < :cutoff. If the condition fails, a heartbeat just arrived: skip this server.'
+      - 'If the server is a group instance: TerminateInstanceInAutoScalingGroup(InstanceId, ShouldDecrementDesiredCapacity=false). The group launches a replacement.'
+      - 'W7b for each of its games: Query GAMES_BY_SERVER_INDEX serverId = :sid (all pages), and for each game with status CREATED, LOBBY or PLAYING, UpdateItem Games SET #st = FAILED, endedAt = :now, reservedSlots = 0, #ttl = :now + TERMINAL_TTL_SEC, condition serverId = :sid AND #st IN (CREATED, LOBBY, PLAYING). A failed condition means the game is already closed: skip it.'
+    notes: |
+      Also run W7b for rows already DEAD from an earlier run, so a run that
+      crashed halfway is finished. This is safe because W7b is conditional.
+
+  - id: 2
+    name: Stuck instances
+    for: stuck
+    do:
+      - TerminateInstanceInAutoScalingGroup(InstanceId, ShouldDecrementDesiredCapacity=false)
+    why: A container that never starts (bad image tag, ECR pull failing) would otherwise count as `pending` forever and block scale-in.
+
+  - id: 3
+    name: Expire unclaimed games
+    for: each game from inputs.unclaimedGames
+    do:
+      - GetItem Games[pin] with ConsistentRead=true (the index can be stale). Skip unless status is still CREATED.
+      - If its server row is missing or DEAD, skip; step 1 already failed or will fail this game.
+      - 'W5 with :terminal = EXPIRED and :from = (CREATED): TransactWriteItems [Games SET #st = EXPIRED, endedAt = :now, playerCount = 0, reservedSlots = 0, #ttl = :ttl, condition serverId = :sid AND #st = CREATED AND reservedSlots = :held; Servers SET reserved = reserved - :held, condition reserved >= :held].'
+      - On TransactionCanceledException with ConditionalCheckFailed on the Games action, the host claimed it at the last moment. Skip it, with no retry.
+    note: No Results rows are written for an expired game.
+
+  - id: 4
+    name: Record emptySince
+    for: activeEmpty rows without emptySince
+    do:
+      - 'UpdateItem Servers SET emptySince = :now, condition #st = ACTIVE AND reserved = 0 AND attribute_not_exists(emptySince) (data spec, W6).'
+    note: The next W1 reservation removes emptySince again.
+
+  - id: 5
+    name: Scale out
+    when: count(activeEmpty) + count(pending) < SPARE_SERVERS
+    do:
+      - missing = SPARE_SERVERS - (count(activeEmpty) + count(pending))
+      - newDesired = min(maxServers, asg.DesiredCapacity + missing)
+      - If newDesired > asg.DesiredCapacity, call SetDesiredCapacity(newDesired, HonorCooldown=false).
+      - If newDesired == maxServers, log a warning that the fleet is at its cap.
+    note: |
+      Servers removed in steps 1 and 2 are replaced by the group itself (no
+      decrement), so they appear here as `pending` in a later run, not as
+      missing spares.
+
+  - id: 6
+    name: Scale in
+    when: count(pending) == 0 AND count(activeEmpty) > SPARE_SERVERS
+    do:
+      - Candidates = activeEmpty rows that are group instances, with emptySince <= now - EMPTY_BEFORE_DRAIN_SEC, oldest emptySince first.
+      - Stop if asg.DesiredCapacity <= asg.MinSize. A decrement below the minimum is rejected by Auto Scaling.
+      - 'Take the first candidate. W6: UpdateItem Servers SET #st = DRAINING, condition #st = ACTIVE AND reserved = 0 AND emptySince <= :drainCutoff. If the condition fails, a game was just placed there; try the next candidate.'
+      - TerminateInstanceInAutoScalingGroup(InstanceId, ShouldDecrementDesiredCapacity=true). This works on scale-in-protected instances.
+      - DeleteItem Servers[serverId], condition #st = DRAINING AND reserved = 0.
+      - Repeat at most SCALE_IN_PER_RUN times, and never leave fewer than SPARE_SERVERS empty servers.
+    why: |
+      The W6 condition and the Directory's W1 condition (#st = ACTIVE) hit the
+      same item, so DynamoDB orders them. A game can never be placed on a
+      server that is being removed.
+
+  - id: 7
+    name: Cleanup
+    do:
+      - 'Rows with status DRAINING and reserved = 0 (left by a run that crashed after W6): if the instance is still a group instance, terminate it with decrement; otherwise DeleteItem with condition #st = DRAINING AND reserved = 0.'
+      - 'Rows with status DEAD whose instance is no longer a group instance: DeleteItem with condition #st = DEAD.'
+      - rowsOutsideGroup that are ACTIVE and fresh are left alone (logged only).
+
+# ═════════════════════════════ Output ═════════════════════════════
+output:
+  returnValue: { $ref: '#/components/schemas/RunSummary' }
+  log: The RunSummary as one JSON line (level INFO, or WARN when any action failed).
+  metrics: |
+    Optional but useful for the report graphs: CloudWatch Embedded Metric
+    Format in the same log line, namespace "Quiz/FleetManager", metrics
+    ActiveServers, EmptyServers, BusyServers, PendingInstances,
+    DesiredCapacity, ScaleOutCount, ScaleInCount, DeadServers, ExpiredGames.
+errorHandling:
+  perStep: |
+    Each step and each item within a step is independent. An error is logged
+    with the step id and the item (serverId or pin), recorded in
+    RunSummary.errors, and the run continues.
+  throttling: AWS SDK retries with its default backoff. No custom retry loops beyond the TransactionConflict retry (up to 3 times, 25-100 ms jitter).
+  fatal: |
+    Only a configuration error (ASG_NAME missing, the group not found) fails
+    the invocation. The function returns an error so it shows up in the
+    Lambda error metric.
+  dryRun: Every write and Auto Scaling call is replaced by a log line and recorded in actions with dryRun=true.
+
+# ═════════════════════════════ Schemas ═════════════════════════════
+components:
+  schemas:
+    ScheduledEvent:
+      type: object
+      description: Default EventBridge scheduled event. Only `source` and `time` are used, for logging.
+      required: [source, detail-type]
+      properties:
+        source: { const: aws.events }
+        detail-type: { const: Scheduled Event }
+        time: { type: string, format: date-time }
+    DirectoryEvent:
+      type: object
+      required: [trigger, reason]
+      additionalProperties: false
+      properties:
+        trigger: { const: directory }
+        reason: { type: string, enum: [SPARE_USED, NO_CAPACITY] }
+        pin: { type: [string, 'null'], pattern: '^[0-9]{6}$' }
+    ManualEvent:
+      type: object
+      required: [trigger]
+      additionalProperties: false
+      properties:
+        trigger: { const: manual }
+        dryRun: { type: boolean, default: false }
+    RunSummary:
+      type: object
+      required: [runAt, trigger, dryRun, fleet, desiredBefore, desiredAfter, actions, errors]
+      properties:
+        runAt: { type: integer, description: Epoch seconds (`now`). }
+        trigger: { type: string, enum: [scheduled, directory, manual] }
+        reason: { type: [string, 'null'], description: DirectoryEvent.reason, if any. }
+        dryRun: { type: boolean }
+        fleet:
+          type: object
+          required: [activeEmpty, activeBusy, draining, dead, pending, stuck]
+          properties:
+            activeEmpty: { type: integer }
+            activeBusy: { type: integer }
+            draining: { type: integer }
+            dead: { type: integer }
+            pending: { type: integer }
+            stuck: { type: integer }
+        desiredBefore: { type: integer }
+        desiredAfter: { type: integer }
+        actions:
+          type: array
+          items: { $ref: '#/components/schemas/Action' }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [step, message]
+            properties:
+              step: { type: integer }
+              target: { type: string, description: serverId or pin }
+              message: { type: string }
+    Action:
+      type: object
+      required: [type, target]
+      properties:
+        type:
+          type: string
+          enum: [MARK_DEAD, FAIL_GAME, TERMINATE_DEAD, TERMINATE_STUCK, EXPIRE_GAME, SET_EMPTY_SINCE,
+                 SCALE_OUT, DRAIN, TERMINATE_DRAINED, DELETE_ROW]
+        target: { type: string, description: serverId, instance ID, pin, or the group name for SCALE_OUT. }
+        detail: { type: string, description: 'For example "desired 2 -> 3".' }
+        dryRun: { type: boolean }
+
+# ═════════════════════════ Acceptance tests ═════════════════════════
+acceptanceTests:
+  howToRun: |
+    Unit-test the decision logic as a pure function: (servers rows, group
+    description, launch times, unclaimed games, now, config) -> list of
+    Actions. Then run the full handler against DynamoDB Local with a fake
+    Auto Scaling client. Finally run once on Learner Lab with DRY_RUN=true
+    before enabling the schedule.
+  cases:
+    - given: One ACTIVE fresh server with reserved 0, K=1, desired 1.
+      expect: No actions except SET_EMPTY_SINCE on the first run.
+    - given: One ACTIVE fresh server with reserved 30000 (busy), no pending instances, K=1, desired 1, max 6.
+      expect: SCALE_OUT desired 1 -> 2.
+    - given: Same as above, but a second instance is in the group with no row yet (launched 60 s ago).
+      expect: No SCALE_OUT (the booting instance counts as pending).
+    - given: Desired 6 = max 6, all busy.
+      expect: No SCALE_OUT beyond 6, plus a warning log.
+    - given: Three ACTIVE empty servers, emptySince 15 min ago, K=1, desired 3, min 1.
+      expect: One DRAIN + TERMINATE_DRAINED + DELETE_ROW this run (desired 3 -> 2), one more next run, then none.
+    - given: Two empty servers, but one has emptySince 2 min ago.
+      expect: Only the one empty for 10+ min may be drained, and only while more than K stay empty.
+    - given: Scale-in picks server S, but a Directory W1 reserves S just before W6.
+      expect: W6 condition fails, so S is not drained and not terminated. The game on S is unaffected.
+    - given: A server with heartbeatAt 45 s ago, status ACTIVE, two games (LOBBY, PLAYING).
+      expect: MARK_DEAD, TERMINATE_DEAD (no decrement), FAIL_GAME x2. Directory GET /games/{pin} then returns 410 FAILED.
+    - given: A heartbeat lands between the Scan and W7a.
+      expect: W7a condition fails; the server is left alone.
+    - given: A game CREATED 11 minutes ago with reservedSlots 500 on an ACTIVE server with reserved 500.
+      expect: EXPIRE_GAME; the game becomes EXPIRED with reservedSlots 0, and the server's reserved goes to 0.
+    - given: The host claims that game just before W5.
+      expect: The W5 Games condition fails and the game stays LOBBY. No slots are released twice.
+    - given: An instance InService for 12 minutes with no Servers row.
+      expect: TERMINATE_STUCK (no decrement).
+    - given: Two Fleet Manager runs at the same moment.
+      expect: Every conditional write succeeds at most once. Final state matches a single run (invariants 1-4 in docs/data-storage-spec.md hold).

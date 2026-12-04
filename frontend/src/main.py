@@ -252,17 +252,17 @@ def start_host():
 
 #/////// PLAYER METHODS //////////
 
-PIN_RE = re.compile(r"[A-Z0-9]{6}")
+PIN_RE = re.compile(r"[0-9]{6}")
 USERNAME_RE = re.compile(USERNAME_PATTERN)
 
 
 async def ask_pin():
-    """Prompt until the player types a valid 6-character PIN. Returns it in uppercase."""
+    """Prompt until the player types a valid 6-digit PIN. Returns it."""
     while True:
-        pin = (await asyncio.to_thread(input, "Enter the 6-character game PIN: ")).strip().upper()
+        pin = (await asyncio.to_thread(input, "Enter the 6-digit game PIN: ")).strip()
         if PIN_RE.fullmatch(pin):
             return pin
-        print("A game PIN is 6 letters or digits.")
+        print("A game PIN is 6 digits.")
 
 
 async def ask_username():
@@ -282,6 +282,8 @@ def render_player_event(who, message):
         print(f"\nConnection lost. Reconnecting (attempt {message['attempt']} of {message['max_attempts']})...")
     elif kind == "reconnected":
         print("Reconnected to the game.")
+    elif kind == "waiting_for_host":
+        print("The host has not connected yet. Waiting for the host...")
     elif kind == "snapshot":
         rank = "-" if message["rank"] is None else message["rank"]
         print(f"Rejoined the game: phase {message['phase'].lower()}, score {message['score']}, rank {rank}.")

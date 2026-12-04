@@ -11,6 +11,6 @@ def test_host_creates_game_on_localhost(local_backend):
     game = main.create_game("cs6650-week1")
 
     assert game is not None, "the host could not create a game"
-    assert re.fullmatch(r"[A-Z0-9]{6}", game.pin)
+    assert re.fullmatch(r"[0-9]{6}", game.pin)
     assert game.status.value == "CREATED"
     assert game.ws_url.startswith("ws://localhost:")
