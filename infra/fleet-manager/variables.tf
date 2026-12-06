@@ -9,16 +9,22 @@ variable "name" {
   default     = "quiz"
 }
 
-variable "asg_name" {
-  description = "Game server Auto Scaling group. Defaults to the one infra/game-servers creates."
+variable "lab_role_arn" {
+  description = "IAM role for the Lambda. Learner Lab cannot create roles; null looks up LabRole."
   type        = string
   default     = null
 }
 
-variable "lambda_role" {
-  description = "IAM role for the Lambda. Learner Lab cannot create roles, so use LabRole."
+variable "asg_name" {
+  description = "infra/game-servers output asg_name. null means \"<name>-game-servers\"."
   type        = string
-  default     = "LabRole"
+  default     = null
+}
+
+variable "enabled" {
+  description = "Turns the every-minute schedule off during manual tests (the Lambda stays invokable)."
+  type        = bool
+  default     = true
 }
 
 variable "zip_path" {
@@ -27,49 +33,42 @@ variable "zip_path" {
   default     = "build/fleetmanager.zip"
 }
 
-variable "schedule" {
-  type    = string
-  default = "rate(1 minute)"
-}
-
 variable "reserved_concurrency" {
-  description = "1 keeps runs from overlapping. -1 removes the limit (use it if the account's concurrency quota rejects 1)."
+  description = "1 keeps runs from overlapping. -1 for none, on accounts whose concurrency limit (10) cannot reserve any."
   type        = number
   default     = 1
 }
 
-variable "spare_servers" {
-  description = "K: empty servers kept ready for new games."
-  type        = number
-  default     = 1
-}
-
-variable "thresholds_sec" {
-  description = "fresh: heartbeat age for placement; dead: age to declare DEAD; claim_timeout: unclaimed game expiry; empty_grace: empty time before scale-in; boot_grace: time to register before replacement."
+variable "tables" {
+  description = "infra/dynamodb outputs table_names and games_indexes."
   type = object({
-    fresh         = number
-    dead          = number
-    claim_timeout = number
-    empty_grace   = number
-    boot_grace    = number
+    servers         = string
+    games           = string
+    games_by_server = string
+    games_by_status = string
   })
   default = {
-    fresh         = 30
-    dead          = 60
-    claim_timeout = 600
-    empty_grace   = 600
-    boot_grace    = 600
+    servers         = "Servers"
+    games           = "Games"
+    games_by_server = "ServerIdIndex"
+    games_by_status = "StatusCreatedAtIndex"
   }
 }
 
-variable "servers_table" {
-  type    = string
-  default = "Servers"
-}
-
-variable "games_table" {
-  type    = string
-  default = "Games"
+variable "settings" {
+  description = "specs/fleet-manager.yaml `configuration`. Seconds unless named otherwise."
+  type = object({
+    spare_servers          = optional(number, 1)
+    max_servers            = optional(number, 0)
+    heartbeat_dead_sec     = optional(number, 30)
+    boot_timeout_sec       = optional(number, 600)
+    empty_before_drain_sec = optional(number, 600)
+    claim_timeout_sec      = optional(number, 600)
+    scale_in_per_run       = optional(number, 1)
+    terminal_ttl_sec       = optional(number, 604800)
+    dry_run                = optional(bool, false)
+  })
+  default = {}
 }
 
 variable "log_retention_days" {

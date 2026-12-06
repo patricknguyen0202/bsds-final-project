@@ -1,47 +1,40 @@
 # infra/fleet-manager
 
 The Fleet Manager Lambda (`server/cmd/fleetmanager`, logic in `server/internal/fleet`) and the
-EventBridge rule that runs it every minute. The Directory Lambda also invokes it asynchronously
-with `{"trigger": "directory", "reason": "SPARE_USED" | "NO_CAPACITY", "pin": "..."}`; every
-invocation does the same full pass.
+EventBridge rule that runs it every minute. The contract is `specs/fleet-manager.yaml`; the
+DynamoDB writes are W5, W6 and W7 in `docs/data-storage-spec.md`.
 
 ## What one run does
 
-1. **Expire unclaimed games** (W5): `CREATED` games older than `claim_timeout` become `EXPIRED`
-   and their slots go back to the server.
-2. **Dead servers** (W7): a server whose heartbeat is older than `dead` becomes `DEAD`, its open
-   games `FAILED`, and its instance is terminated **without** decrementing desired capacity, so the
-   ASG launches a replacement.
-3. **Empty servers** (W6): `emptySince` is stamped on `ACTIVE` servers with `reserved = 0`.
-4. **Scale out**: if spare servers (`ACTIVE`, heartbeat within `fresh`, `reserved = 0`) plus
-   servers still booting are fewer than `spare_servers`, raise desired capacity (up to the ASG max).
-5. **Scale in**: if there are more spares than `spare_servers` and nothing is booting, the ones
-   empty for longer than `empty_grace` go `DRAINING`, are terminated **with** decrement, and their
-   rows are deleted. Never below the ASG min.
+Triggers: the schedule, the Directory (`{"trigger":"directory","reason":"SPARE_USED"|"NO_CAPACITY","pin":...}`,
+asynchronous) and manual (`{"trigger":"manual","dryRun":true}`). All run the same reconcile:
 
-Also: an instance that has not registered within `boot_grace` (bad image, crashed on start) is
-replaced, and `DEAD` / `DRAINING` rows whose instance is gone are deleted.
+1. **Dead servers** (W7): heartbeat older than `heartbeat_dead_sec` (30, same as the Directory's
+   `HEARTBEAT_FRESH_SEC`) → `DEAD`, instance terminated **without** decrement (the ASG replaces it),
+   its open games `FAILED`.
+2. **Stuck instances**: no Servers row `boot_timeout_sec` after launch → terminated without decrement.
+3. **Expired games** (W5): `CREATED` after `claim_timeout_sec` → re-read consistently, then
+   `EXPIRED` and the slots go back to the server. Games on a missing or `DEAD` server are left to
+   step 1.
+4. **emptySince** (W6) on empty `ACTIVE` servers.
+5. **Scale out**: if empty servers + booting instances < `spare_servers` (K), raise desired capacity,
+   up to `max_servers` (or the group max).
+6. **Scale in**: if nothing is booting and there are more than K empty servers, drain (W6) and
+   terminate **with** decrement at most `scale_in_per_run` servers that have been empty for
+   `empty_before_drain_sec`, oldest first, never below the group min.
+7. **Cleanup**: `DRAINING` rows whose instance is still running are terminated; `DEAD` and
+   `DRAINING` rows whose instance is gone are deleted.
 
-All DynamoDB writes are the conditional writes in `docs/data-storage-spec.md`, so a run can race
-the Directory or a game server safely. Each run logs one JSON line with a report (what it saw and
-did) to CloudWatch Logs.
+One difference from the spec text, on purpose: "booting" also counts the replacement the ASG will
+launch for an instance this run terminated without decrement, and launches the group has not
+started yet (desired > instances). Otherwise the run that replaces a dead server would add one
+extra spare that a later run removes again.
 
-## Tested on Learner Lab (2026-12-06)
-
-All three modules deployed (image `quiz-server:fm1` from main, t3.small, ASG min 0, `empty_grace`
-shortened to 120 s). Directory writes were simulated with the W1 transaction from the spec. Times
-are UTC from the Lambda's JSON log.
-
-| Scenario | What happened |
-|---|---|
-| Scale out from 0 | 19:51:47 desired 0 → 1. Instance launched 12 s later and registered ~80 s after that; runs in between counted it as booting and added nothing |
-| Spare used (Directory invoke) | W1 reserved 30,000 slots, then an async invoke with `SPARE_USED`: desired 1 → 2 within seconds; no third server while it booted |
-| Unclaimed game expires | Game backdated 12 min: next run set it `EXPIRED` (`reservedSlots` 0, `ttl` +7 d) and the server's `reserved` went 30,000 → 0 |
-| Scale in | Two empty servers: the one empty for 120 s went `DRAINING`, was terminated with decrement (desired 2 → 1, scale-in protection did not block it) and its row deleted |
-| Dead server | Stopped the container on a server with a `LOBBY` game: next run after 60 s marked it `DEAD`, the game `FAILED`, terminated it without decrement; the ASG launched a replacement 5 s later; the next run deleted the dead row |
-
-No run reported an error. The `reserved_concurrency = 1` default was accepted (the account's
-concurrency quota is 400).
+Each run returns the spec's `RunSummary` (fleet counts, `actions`, `errors`) and logs it as one
+JSON line (WARN if any action failed). Outside a dry run the line also carries Embedded Metric
+Format fields, so CloudWatch shows metrics under `Quiz/FleetManager` (`ActiveServers`,
+`EmptyServers`, `BusyServers`, `PendingInstances`, `DesiredCapacity`, `ScaleOutCount`,
+`ScaleInCount`, `DeadServers`, `ExpiredGames`).
 
 ## Deploy (Learner Lab)
 
@@ -51,23 +44,41 @@ Apply `infra/dynamodb` and `infra/game-servers` first; this module looks both up
 server/scripts/build_fleetmanager.sh        # writes infra/fleet-manager/build/fleetmanager.zip
 cd infra/fleet-manager
 terraform init
-terraform apply
+terraform apply                              # -var enabled=false to keep the schedule off
+aws lambda invoke --function-name quiz-fleet-manager \
+  --cli-binary-format raw-in-base64-out --payload '{"trigger":"manual","dryRun":true}' out.json && cat out.json
 aws logs tail /aws/lambda/quiz-fleet-manager --follow
 ```
 
-Run it once by hand: `aws lambda invoke --function-name quiz-fleet-manager out.json && cat out.json`.
-
-The function uses `LabRole`. It runs with reserved concurrency 1 so two runs never overlap; if the
-account's concurrency quota rejects that, apply with `-var reserved_concurrency=-1` (overlapping
-runs are still safe, at worst one extra spare for a minute).
+`DRY_RUN` (`-var 'settings={dry_run=true}'`) makes every run log its decisions without writing.
+The function uses `LabRole` and reserved concurrency 1; on an account whose concurrency limit is
+10, apply with `-var reserved_concurrency=-1` (overlapping runs are still safe).
 
 ## Variables
 
 | Name | Default | Notes |
 |---|---|---|
-| `spare_servers` | 1 | K |
-| `thresholds_sec` | fresh 30, dead 60, claim_timeout 600, empty_grace 600, boot_grace 600 | seconds |
+| `settings` | spare_servers 1, max_servers 0, heartbeat_dead_sec 30, boot_timeout_sec 600, empty_before_drain_sec 600, claim_timeout_sec 600, scale_in_per_run 1, terminal_ttl_sec 604800, dry_run false | the spec's `configuration`; set only what you change |
+| `enabled` | true | the every-minute schedule |
 | `asg_name` | `quiz-game-servers` | from `infra/game-servers` |
-| `servers_table` / `games_table` | `Servers` / `Games` | from `infra/dynamodb` |
-| `schedule` | `rate(1 minute)` | |
-| `reserved_concurrency` | 1 | -1 for no limit |
+| `tables` | Servers, Games, ServerIdIndex, StatusCreatedAtIndex | from `infra/dynamodb` |
+| `lab_role_arn` | LabRole | |
+| `reserved_concurrency` | 1 | -1 for none |
+
+Output `fleet_manager_function_name` is what `infra/directory` passes to the Directory Lambda.
+
+## Tested on Learner Lab (2026-12-06, before the spec alignment)
+
+Version `9ded4e7` (dead after 60 s, no per-run scale-in limit), image `quiz-server:fm1`, t3.small,
+ASG min 0, empty grace shortened to 120 s. Directory writes were simulated with the W1
+transaction. Times are UTC from the Lambda log.
+
+| Scenario | What happened |
+|---|---|
+| Scale out from 0 | 19:51:47 desired 0 → 1. Instance launched 12 s later, registered ~80 s after that; runs in between counted it as booting and added nothing |
+| Spare used (Directory invoke) | W1 reserved 30,000 slots, then an async `SPARE_USED` invoke: desired 1 → 2 within seconds; no third server while it booted |
+| Unclaimed game expires | Game backdated 12 min: next run set it `EXPIRED` (`reservedSlots` 0, `ttl` +7 d); the server's `reserved` went 30,000 → 0 |
+| Scale in | Two empty servers: the one empty for 120 s went `DRAINING`, was terminated with decrement (desired 2 → 1; scale-in protection did not block it) and its row deleted |
+| Dead server | Stopped the container on a server with a `LOBBY` game: the run after 60 s marked it `DEAD`, the game `FAILED`, terminated it without decrement; the ASG launched a replacement 5 s later; the next run deleted the dead row |
+
+No run reported an error. Reserved concurrency 1 was accepted (the account's limit is 400).

@@ -22,6 +22,8 @@ import (
 //
 // Without AWS_ENDPOINT_URL they are skipped, so they never touch a real account.
 
+var ttl = now.Add(7 * 24 * time.Hour).Unix()
+
 func newTestStore(t *testing.T) *DynamoStore {
 	t.Helper()
 	if os.Getenv("AWS_ENDPOINT_URL") == "" {
@@ -33,7 +35,10 @@ func newTestStore(t *testing.T) *DynamoStore {
 		t.Fatal(err)
 	}
 	suffix := "fleet-" + strings.ReplaceAll(strings.ToLower(t.Name()), "/", "-")
-	d := NewDynamoStore(dynamodb.NewFromConfig(cfg), Tables{Servers: "Servers-" + suffix, Games: "Games-" + suffix})
+	d := NewDynamoStore(dynamodb.NewFromConfig(cfg), Tables{
+		Servers: "Servers-" + suffix, Games: "Games-" + suffix,
+		ByServerIndex: "ServerIdIndex", ByStatusIndex: "StatusCreatedAtIndex",
+	})
 
 	s := func(name string) types.AttributeDefinition {
 		return types.AttributeDefinition{AttributeName: aws.String(name), AttributeType: types.ScalarAttributeTypeS}
@@ -59,11 +64,11 @@ func newTestStore(t *testing.T) *DynamoStore {
 		AttributeDefinitions: []types.AttributeDefinition{s("pin"), s("serverId"), s("status"), n("createdAt")},
 		KeySchema:            []types.KeySchemaElement{key("pin", types.KeyTypeHash)},
 		GlobalSecondaryIndexes: []types.GlobalSecondaryIndex{{
-			IndexName:  aws.String(serverIDIndex),
+			IndexName:  aws.String(d.tables.ByServerIndex),
 			KeySchema:  []types.KeySchemaElement{key("serverId", types.KeyTypeHash), key("createdAt", types.KeyTypeRange)},
 			Projection: &types.Projection{ProjectionType: types.ProjectionTypeAll},
 		}, {
-			IndexName:  aws.String(statusCreatedAtIndex),
+			IndexName:  aws.String(d.tables.ByStatusIndex),
 			KeySchema:  []types.KeySchemaElement{key("status", types.KeyTypeHash), key("createdAt", types.KeyTypeRange)},
 			Projection: &types.Projection{ProjectionType: types.ProjectionTypeAll},
 		}},
@@ -131,49 +136,67 @@ func numAttr(m map[string]any, name string) int64 {
 	return int64(f)
 }
 
-func TestExpireUnclaimedReleasesSlots(t *testing.T) {
+func TestUnclaimedGamesAndGetGame(t *testing.T) {
 	d := newTestStore(t)
 	ctx := context.Background()
-	putServer(t, d, "i-a", StatusActive, 1700, now.Unix())
-	putGame(t, d, "100001", "i-a", "CREATED", 1000, ago(11*time.Minute)) // expires
-	putGame(t, d, "100002", "i-a", "CREATED", 500, ago(time.Minute))     // too new
-	putGame(t, d, "100003", "i-a", "LOBBY", 200, ago(time.Hour))         // claimed
+	putGame(t, d, "100001", "i-a", "CREATED", 1000, ago(11*time.Minute))
+	putGame(t, d, "100002", "i-a", "CREATED", 500, ago(time.Minute))
+	putGame(t, d, "100003", "i-a", "LOBBY", 200, ago(time.Hour))
 
-	n, err := d.ExpireUnclaimed(ctx, ago(10*time.Minute), now.Unix())
-	if err != nil || n != 1 {
-		t.Fatalf("ExpireUnclaimed = %d, %v; want 1, nil", n, err)
+	games, err := d.UnclaimedGames(ctx, ago(10*time.Minute))
+	if err != nil {
+		t.Fatal(err)
 	}
-	g := game(t, d, "100001")
-	if g["status"] != "EXPIRED" || numAttr(g, "reservedSlots") != 0 || numAttr(g, "endedAt") != now.Unix() ||
-		numAttr(g, "ttl") != now.Add(terminalTTL).Unix() || numAttr(g, "playerCount") != 0 {
-		t.Errorf("expired game = %v", g)
+	want := Game{Pin: "100001", ServerID: "i-a", Status: "CREATED", ReservedSlots: 1000, CreatedAt: ago(11 * time.Minute)}
+	if len(games) != 1 || games[0] != want {
+		t.Fatalf("UnclaimedGames = %+v, want [%+v]", games, want)
 	}
-	if got := numAttr(server(t, d, "i-a"), "reserved"); got != 700 {
-		t.Errorf("server reserved = %d, want 700 (1700 - 1000)", got)
+	g, found, err := d.GetGame(ctx, "100003")
+	if err != nil || !found || g.Status != "LOBBY" {
+		t.Errorf("GetGame = %+v, %v, %v", g, found, err)
 	}
-	if game(t, d, "100002")["status"] != "CREATED" || game(t, d, "100003")["status"] != "LOBBY" {
-		t.Error("expired a game it should not have")
-	}
-
-	// A second run finds nothing to do and releases nothing twice.
-	n, err = d.ExpireUnclaimed(ctx, ago(10*time.Minute), now.Unix())
-	if err != nil || n != 0 {
-		t.Fatalf("second ExpireUnclaimed = %d, %v", n, err)
-	}
-	if got := numAttr(server(t, d, "i-a"), "reserved"); got != 700 {
-		t.Errorf("server reserved = %d after a second run, want 700", got)
+	if _, found, err := d.GetGame(ctx, "999999"); found || err != nil {
+		t.Errorf("missing game: found=%v err=%v", found, err)
 	}
 }
 
-func TestExpireUnclaimedWithoutServerRow(t *testing.T) {
+func TestExpireGameReleasesSlotsOnce(t *testing.T) {
 	d := newTestStore(t)
-	putGame(t, d, "100001", "i-gone", "CREATED", 1000, ago(time.Hour))
-	n, err := d.ExpireUnclaimed(context.Background(), ago(10*time.Minute), now.Unix())
-	if err != nil || n != 1 {
-		t.Fatalf("ExpireUnclaimed = %d, %v; want 1, nil", n, err)
+	ctx := context.Background()
+	putServer(t, d, "i-a", StatusActive, 1700, now.Unix())
+	putGame(t, d, "100001", "i-a", "CREATED", 1000, ago(11*time.Minute))
+	g := Game{Pin: "100001", ServerID: "i-a", Status: "CREATED", ReservedSlots: 1000}
+
+	if ok, err := d.ExpireGame(ctx, g, now.Unix(), ttl); !ok || err != nil {
+		t.Fatalf("ExpireGame = %v, %v", ok, err)
 	}
-	if g := game(t, d, "100001"); g["status"] != "EXPIRED" {
-		t.Errorf("status = %v, want EXPIRED", g["status"])
+	row := game(t, d, "100001")
+	if row["status"] != "EXPIRED" || numAttr(row, "reservedSlots") != 0 || numAttr(row, "endedAt") != now.Unix() ||
+		numAttr(row, "ttl") != ttl || numAttr(row, "playerCount") != 0 {
+		t.Errorf("expired game = %v", row)
+	}
+	if got := numAttr(server(t, d, "i-a"), "reserved"); got != 700 {
+		t.Errorf("server reserved = %d, want 700", got)
+	}
+	// Again (a retry, or a second run): the condition fails, nothing released.
+	if ok, err := d.ExpireGame(ctx, g, now.Unix(), ttl); ok || err != nil {
+		t.Fatalf("second ExpireGame = %v, %v; want false, nil", ok, err)
+	}
+	if got := numAttr(server(t, d, "i-a"), "reserved"); got != 700 {
+		t.Errorf("server reserved = %d after a second call, want 700", got)
+	}
+}
+
+func TestExpireGameLosesToHostClaim(t *testing.T) {
+	d := newTestStore(t)
+	putServer(t, d, "i-a", StatusActive, 500, now.Unix())
+	putGame(t, d, "100001", "i-a", "LOBBY", 500, ago(time.Hour)) // W3 landed
+	ok, err := d.ExpireGame(context.Background(), Game{Pin: "100001", ServerID: "i-a", ReservedSlots: 500}, now.Unix(), ttl)
+	if ok || err != nil {
+		t.Fatalf("ExpireGame = %v, %v; want false, nil", ok, err)
+	}
+	if numAttr(server(t, d, "i-a"), "reserved") != 500 || game(t, d, "100001")["status"] != "LOBBY" {
+		t.Error("claimed game or its slots were changed")
 	}
 }
 
@@ -181,8 +204,8 @@ func TestMarkDeadOnlyWhenStale(t *testing.T) {
 	d := newTestStore(t)
 	ctx := context.Background()
 	putServer(t, d, "i-fresh", StatusActive, 0, ago(10*time.Second))
-	putServer(t, d, "i-stale", StatusActive, 0, ago(2*time.Minute))
-	cutoff := ago(time.Minute)
+	putServer(t, d, "i-stale", StatusActive, 0, ago(time.Minute))
+	cutoff := ago(30 * time.Second)
 
 	if ok, err := d.MarkDead(ctx, "i-fresh", cutoff); ok || err != nil {
 		t.Fatalf("fresh server: %v, %v", ok, err)
@@ -201,25 +224,33 @@ func TestMarkDeadOnlyWhenStale(t *testing.T) {
 	}
 }
 
-func TestFailGamesOnlyOpenGamesOfServer(t *testing.T) {
+func TestOpenGamesAndFailGame(t *testing.T) {
 	d := newTestStore(t)
+	ctx := context.Background()
 	putGame(t, d, "100001", "i-dead", "CREATED", 10, 1)
 	putGame(t, d, "100002", "i-dead", "LOBBY", 20, 2)
 	putGame(t, d, "100003", "i-dead", "PLAYING", 30, 3)
 	putGame(t, d, "100004", "i-dead", "ENDED", 0, 4)
 	putGame(t, d, "100005", "i-other", "PLAYING", 40, 5)
 
-	n, err := d.FailGames(context.Background(), "i-dead", now.Unix())
-	if err != nil || n != 3 {
-		t.Fatalf("FailGames = %d, %v; want 3", n, err)
+	games, err := d.OpenGames(ctx, "i-dead")
+	if err != nil || len(games) != 3 {
+		t.Fatalf("OpenGames = %+v, %v; want 3", games, err)
 	}
-	for _, pin := range []string{"100001", "100002", "100003"} {
-		if g := game(t, d, pin); g["status"] != "FAILED" || numAttr(g, "reservedSlots") != 0 {
-			t.Errorf("game %s = %v", pin, g)
+	for _, g := range games {
+		if ok, err := d.FailGame(ctx, g.Pin, "i-dead", now.Unix(), ttl); !ok || err != nil {
+			t.Fatalf("FailGame %s = %v, %v", g.Pin, ok, err)
+		}
+		row := game(t, d, g.Pin)
+		if row["status"] != "FAILED" || numAttr(row, "reservedSlots") != 0 || numAttr(row, "ttl") != ttl {
+			t.Errorf("game %s = %v", g.Pin, row)
 		}
 	}
-	if game(t, d, "100004")["status"] != "ENDED" || game(t, d, "100005")["status"] != "PLAYING" {
-		t.Error("touched a game it should not have")
+	if ok, _ := d.FailGame(ctx, "100004", "i-dead", now.Unix(), ttl); ok {
+		t.Error("failed an ENDED game")
+	}
+	if ok, _ := d.FailGame(ctx, "100005", "i-dead", now.Unix(), ttl); ok {
+		t.Error("failed another server's game")
 	}
 }
 
@@ -286,14 +317,14 @@ func TestDeleteServerChecksStatus(t *testing.T) {
 	putServer(t, d, "i-drained", StatusDraining, 0, now.Unix())
 	putServer(t, d, "i-active", StatusActive, 0, now.Unix())
 
-	if err := d.DeleteServer(ctx, "i-drained", StatusDraining); err != nil {
-		t.Fatal(err)
+	if ok, err := d.DeleteServer(ctx, "i-drained", StatusDraining); !ok || err != nil {
+		t.Fatalf("delete drained: %v, %v", ok, err)
 	}
 	if len(server(t, d, "i-drained")) != 0 {
 		t.Error("drained row still there")
 	}
-	if err := d.DeleteServer(ctx, "i-active", StatusDraining); err != nil {
-		t.Fatal(err)
+	if ok, err := d.DeleteServer(ctx, "i-active", StatusDraining); ok || err != nil {
+		t.Fatalf("delete active as drained: %v, %v", ok, err)
 	}
 	if len(server(t, d, "i-active")) == 0 {
 		t.Error("deleted an ACTIVE row")
@@ -313,34 +344,28 @@ func TestListServers(t *testing.T) {
 	}
 }
 
-// A full Run against DynamoDB Local: a dead server's games fail, an old
-// unclaimed game is released, and the invariant reserved = sum of open
-// reservedSlots holds afterwards.
+// A full Run against DynamoDB Local: a dead server's game fails (not
+// expires), an old unclaimed game on a live server is released, and the
+// invariant reserved = sum of open reservedSlots holds afterwards.
 func TestRunOnDynamoDBLocal(t *testing.T) {
 	d := newTestStore(t)
 	putServer(t, d, "i-dead", StatusActive, 300, ago(5*time.Minute))
-	putGame(t, d, "200001", "i-dead", "PLAYING", 300, 1)
+	putGame(t, d, "200001", "i-dead", "CREATED", 300, ago(time.Hour))
 	putServer(t, d, "i-a", StatusActive, 1500, now.Unix())
 	putGame(t, d, "200002", "i-a", "CREATED", 1000, ago(time.Hour))
 	putGame(t, d, "200003", "i-a", "LOBBY", 500, ago(time.Hour))
 
 	sc := &fakeScaler{group: group("i-dead", "i-a")}
 	m := &Manager{Store: d, Scaler: sc, Config: DefaultConfig(), Now: func() time.Time { return now }}
-	r, err := m.Run(context.Background())
-	if err != nil || len(r.Errors) > 0 {
-		t.Fatalf("Run: %v %v", err, r.Errors)
+	sum, err := m.Run(context.Background(), Invocation{Trigger: TriggerScheduled})
+	if err != nil || len(sum.Errors) > 0 {
+		t.Fatalf("Run: %v %+v", err, sum.Errors)
 	}
-	if r.ExpiredGames != 1 || r.FailedGames != 1 {
-		t.Errorf("report = %+v", r)
-	}
+	wantActions(t, sum, "MARK_DEAD i-dead", "TERMINATE_DEAD i-dead", "FAIL_GAME 200001", "EXPIRE_GAME 200002")
 	if game(t, d, "200001")["status"] != "FAILED" || game(t, d, "200002")["status"] != "EXPIRED" {
 		t.Error("wrong game states")
 	}
 	if got := numAttr(server(t, d, "i-a"), "reserved"); got != 500 {
 		t.Errorf("i-a reserved = %d, want 500 (only the LOBBY game)", got)
-	}
-	// i-a still holds a game, the dead one is being replaced: no scale change.
-	if len(sc.setDesired) != 0 || len(sc.terminated) != 1 {
-		t.Errorf("set %v, terminated %v", sc.setDesired, sc.terminated)
 	}
 }

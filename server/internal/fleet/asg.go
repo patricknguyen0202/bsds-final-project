@@ -3,15 +3,17 @@ package fleet
 import (
 	"context"
 	"fmt"
-	"strings"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/autoscaling"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 )
 
-// ASG implements Scaler for one Auto Scaling group. Launch times come from
-// EC2, since the ASG API does not report them.
+// ErrGroupNotFound means ASG_NAME names no group: a configuration error.
+var ErrGroupNotFound = fmt.Errorf("auto scaling group not found")
+
+// ASG implements Scaler for one Auto Scaling group.
 type ASG struct {
 	asg  *autoscaling.Client
 	ec2  *ec2.Client
@@ -23,8 +25,8 @@ func NewASG(asg *autoscaling.Client, ec2c *ec2.Client, name string) *ASG {
 	return &ASG{asg: asg, ec2: ec2c, name: name}
 }
 
-// Describe returns the group's size limits and its instances that are not
-// terminating or detaching.
+// Describe returns the group's size limits and all its instances with their
+// lifecycle state; Run decides which states count.
 func (a *ASG) Describe(ctx context.Context) (Group, error) {
 	out, err := a.asg.DescribeAutoScalingGroups(ctx, &autoscaling.DescribeAutoScalingGroupsInput{
 		AutoScalingGroupNames: []string{a.name},
@@ -33,44 +35,38 @@ func (a *ASG) Describe(ctx context.Context) (Group, error) {
 		return Group{}, err
 	}
 	if len(out.AutoScalingGroups) != 1 {
-		return Group{}, fmt.Errorf("auto scaling group %q not found", a.name)
+		return Group{}, fmt.Errorf("%w: %q", ErrGroupNotFound, a.name)
 	}
 	g := out.AutoScalingGroups[0]
 	group := Group{
+		Name:    aws.ToString(g.AutoScalingGroupName),
 		Desired: int(aws.ToInt32(g.DesiredCapacity)),
 		Min:     int(aws.ToInt32(g.MinSize)),
 		Max:     int(aws.ToInt32(g.MaxSize)),
 	}
-	var ids []string
 	for _, in := range g.Instances {
-		state := string(in.LifecycleState)
-		if strings.HasPrefix(state, "Terminat") || strings.HasPrefix(state, "Detach") {
-			continue
-		}
-		group.Instances = append(group.Instances, Instance{ID: aws.ToString(in.InstanceId), State: state})
-		ids = append(ids, aws.ToString(in.InstanceId))
+		group.Instances = append(group.Instances, Instance{ID: aws.ToString(in.InstanceId), State: string(in.LifecycleState)})
 	}
-	if len(ids) == 0 {
-		return group, nil
-	}
+	return group, nil
+}
 
-	launched := map[string]Instance{}
+// LaunchTimes asks EC2, since the Auto Scaling API does not report them. Run
+// only calls it for instances that have no Servers row.
+func (a *ASG) LaunchTimes(ctx context.Context, ids []string) (map[string]time.Time, error) {
+	out := map[string]time.Time{}
 	pager := ec2.NewDescribeInstancesPaginator(a.ec2, &ec2.DescribeInstancesInput{InstanceIds: ids})
 	for pager.HasMorePages() {
 		page, err := pager.NextPage(ctx)
 		if err != nil {
-			return Group{}, fmt.Errorf("describe instances: %w", err)
+			return out, err
 		}
 		for _, res := range page.Reservations {
 			for _, in := range res.Instances {
-				launched[aws.ToString(in.InstanceId)] = Instance{LaunchedAt: aws.ToTime(in.LaunchTime)}
+				out[aws.ToString(in.InstanceId)] = aws.ToTime(in.LaunchTime)
 			}
 		}
 	}
-	for i := range group.Instances {
-		group.Instances[i].LaunchedAt = launched[group.Instances[i].ID].LaunchedAt
-	}
-	return group, nil
+	return out, nil
 }
 
 // SetDesired sets the desired capacity, ignoring cooldowns: the Fleet Manager
