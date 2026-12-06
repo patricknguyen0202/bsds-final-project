@@ -82,3 +82,11 @@ transaction. Times are UTC from the Lambda log.
 | Dead server | Stopped the container on a server with a `LOBBY` game: the run after 60 s marked it `DEAD`, the game `FAILED`, terminated it without decrement; the ASG launched a replacement 5 s later; the next run deleted the dead row |
 
 No run reported an error. Reserved concurrency 1 was accepted (the account's limit is 400).
+
+**Re-check after the spec alignment** (`f7a3f7f`, same day, default settings): applied with
+`enabled=false` (rule `DISABLED`, async retries 0); a manual `dryRun` invoke returned
+`SCALE_OUT desired 0 -> 1` with `dryRun: true` and left desired at 0; a real manual invoke set it
+to 1; `enabled=true` turned the rule on. With the container stopped at 20:24:22 on a server with
+a `PLAYING` game, the 20:25:40 run logged `MARK_DEAD`, `TERMINATE_DEAD`, `FAIL_GAME 400001`
+(pending 1 for the replacement, so desired stayed 1) and the next run `DELETE_ROW`. All nine EMF
+metrics appeared in CloudWatch under `Quiz/FleetManager`.
