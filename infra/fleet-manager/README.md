@@ -26,6 +26,23 @@ All DynamoDB writes are the conditional writes in `docs/data-storage-spec.md`, s
 the Directory or a game server safely. Each run logs one JSON line with a report (what it saw and
 did) to CloudWatch Logs.
 
+## Tested on Learner Lab (2026-12-06)
+
+All three modules deployed (image `quiz-server:fm1` from main, t3.small, ASG min 0, `empty_grace`
+shortened to 120 s). Directory writes were simulated with the W1 transaction from the spec. Times
+are UTC from the Lambda's JSON log.
+
+| Scenario | What happened |
+|---|---|
+| Scale out from 0 | 19:51:47 desired 0 → 1. Instance launched 12 s later and registered ~80 s after that; runs in between counted it as booting and added nothing |
+| Spare used (Directory invoke) | W1 reserved 30,000 slots, then an async invoke with `SPARE_USED`: desired 1 → 2 within seconds; no third server while it booted |
+| Unclaimed game expires | Game backdated 12 min: next run set it `EXPIRED` (`reservedSlots` 0, `ttl` +7 d) and the server's `reserved` went 30,000 → 0 |
+| Scale in | Two empty servers: the one empty for 120 s went `DRAINING`, was terminated with decrement (desired 2 → 1, scale-in protection did not block it) and its row deleted |
+| Dead server | Stopped the container on a server with a `LOBBY` game: next run after 60 s marked it `DEAD`, the game `FAILED`, terminated it without decrement; the ASG launched a replacement 5 s later; the next run deleted the dead row |
+
+No run reported an error. The `reserved_concurrency = 1` default was accepted (the account's
+concurrency quota is 400).
+
 ## Deploy (Learner Lab)
 
 Apply `infra/dynamodb` and `infra/game-servers` first; this module looks both up by name.
