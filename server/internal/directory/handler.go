@@ -231,8 +231,14 @@ func (h *Handler) Handle(ctx context.Context, req events.APIGatewayV2HTTPRequest
 		return fail(&l, http.StatusBadRequest, apiError{Code: codeValidation, Message: err.Error()}), nil
 	}
 	switch req.RouteKey {
-	case routeListQuizzes, routeGetQuiz, routeCreateGame, routeGetGame, routeGetResults:
-		return internalError(&l, errors.New("not implemented")), nil
+	case routeListQuizzes:
+		return h.listQuizzes(ctx, in, &l), nil
+	case routeGetQuiz:
+		return h.getQuiz(ctx, in, &l), nil
+	case routeGetGame, routeGetResults:
+		return h.getGame(ctx, req.RouteKey, in, &l), nil
+	case routeCreateGame:
+		return h.createGame(ctx, in, &l), nil
 	default: // API Gateway forwards only the five routes
 		return fail(&l, http.StatusNotFound, apiError{Code: codeNotFound, Message: "Route " + req.RouteKey + " not found"}), nil
 	}
