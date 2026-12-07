@@ -144,9 +144,9 @@ type ResultRow struct {
 
 // Store is the Directory's DynamoDB access.
 type Store interface {
-	// ListQuizzes scans one page. start and the returned key are the quizId
-	// of a LastEvaluatedKey; the returned key is nil on the last page.
-	ListQuizzes(ctx context.Context, limit int, start map[string]string) ([]QuizSummary, map[string]string, error)
+	// ListQuizzes scans one page. startID and the returned ID are the quizId
+	// of a LastEvaluatedKey (the table's only key); "" means none.
+	ListQuizzes(ctx context.Context, limit int, startID string) ([]QuizSummary, string, error)
 	GetQuiz(ctx context.Context, quizID string) (QuizSummary, bool, error)
 	QuizExists(ctx context.Context, quizID string) (bool, error)
 	// ScanServers reads every Servers row with a strongly consistent read.

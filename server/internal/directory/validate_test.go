@@ -65,6 +65,8 @@ func TestValidation(t *testing.T) {
 		{"create empty body", create(""), "body"},
 		{"create array", create(`[]`), "body"},
 		{"create bad json", create(`{bad`), "body"},
+		{"create null", create(`null`), "body"},
+		{"create trailing data", create(`{"quizId":"q1"}}`), "body"},
 		{"create no quizId", create(`{}`), "quizId"},
 		{"create empty quizId", create(`{"quizId":""}`), "quizId"},
 		{"create number quizId", create(`{"quizId":5}`), "quizId"},

@@ -27,28 +27,28 @@ func NewDynamoStore(db *dynamodb.Client, cfg Config) *DynamoStore {
 }
 
 // ListQuizzes scans one page of Quizzes.
-func (d *DynamoStore) ListQuizzes(ctx context.Context, limit int, start map[string]string) ([]QuizSummary, map[string]string, error) {
+func (d *DynamoStore) ListQuizzes(ctx context.Context, limit int, startID string) ([]QuizSummary, string, error) {
 	in := &dynamodb.ScanInput{
 		TableName:            aws.String(d.quizzes),
 		Limit:                aws.Int32(int32(limit)),
 		ProjectionExpression: aws.String(quizProjection),
 	}
-	if start != nil {
-		in.ExclusiveStartKey = map[string]types.AttributeValue{"quizId": str(start["quizId"])}
+	if startID != "" {
+		in.ExclusiveStartKey = map[string]types.AttributeValue{"quizId": str(startID)}
 	}
 	out, err := d.db.Scan(ctx, in)
 	if err != nil {
-		return nil, nil, fmt.Errorf("scan quizzes: %w", err)
+		return nil, "", fmt.Errorf("scan quizzes: %w", err)
 	}
 	var quizzes []QuizSummary
 	if err := attributevalue.UnmarshalListOfMaps(out.Items, &quizzes); err != nil {
-		return nil, nil, fmt.Errorf("decode quizzes: %w", err)
+		return nil, "", fmt.Errorf("decode quizzes: %w", err)
 	}
-	var next map[string]string
+	var lastID string
 	if id, ok := out.LastEvaluatedKey["quizId"].(*types.AttributeValueMemberS); ok {
-		next = map[string]string{"quizId": id.Value}
+		lastID = id.Value
 	}
-	return quizzes, next, nil
+	return quizzes, lastID, nil
 }
 
 // GetQuiz reads one quiz without its questions.

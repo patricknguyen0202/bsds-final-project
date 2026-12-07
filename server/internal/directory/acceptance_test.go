@@ -1,6 +1,7 @@
 package directory
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -463,5 +465,57 @@ func TestCreateGameWritesW1(t *testing.T) {
 	server := l.item(l.h.Config.ServersTable, "serverId", "a")
 	if _, ok := server["emptySince"]; ok || server["reserved"] != 400.0 {
 		t.Errorf("server %v, want reserved 400 and no emptySince", server)
+	}
+}
+
+// lockedBuffer collects log lines written by concurrent requests.
+type lockedBuffer struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (w *lockedBuffer) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.b.Write(p)
+}
+
+// TestCreateGameConcurrent sends 50 requests at once to one server with room
+// for 10. The W1 condition must let exactly 10 through, and the server's
+// reserved must equal the slots its games hold. CI runs it with -race.
+func TestCreateGameConcurrent(t *testing.T) {
+	l := newLocal(t)
+	l.putQuiz("q1")
+	l.putServer("a", statusActive, 10, 0, 0)
+	var logs lockedBuffer
+	l.h.Log = &logs
+
+	codes := make([]int, 50)
+	var wg sync.WaitGroup
+	for i := range codes {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			resp, err := l.h.Handle(context.Background(), event(routeCreateGame, nil, nil, `{"quizId":"q1","maxPlayers":1}`))
+			if err != nil {
+				t.Error(err)
+			}
+			codes[i] = resp.StatusCode
+		}()
+	}
+	wg.Wait()
+
+	count := map[int]int{}
+	for _, c := range codes {
+		count[c]++
+	}
+	sum := 0
+	for _, g := range l.games() {
+		sum += g.ReservedSlots
+	}
+	reserved := l.item(l.h.Config.ServersTable, "serverId", "a")["reserved"]
+	if count[201] != 10 || count[503] != 40 || reserved != 10.0 || sum != 10 {
+		t.Errorf("got %v, reserved %v, sum of reservedSlots %d; want 10 x 201, 40 x 503, 10 and 10\nlog lines:\n%s",
+			count, reserved, sum, logs.b.String())
 	}
 }

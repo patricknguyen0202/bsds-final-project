@@ -22,13 +22,13 @@ var goneMessage = map[string]string{
 // listQuizzes serves GET /quizzes. nextToken is base64url of the JSON
 // LastEvaluatedKey, or null on the last page.
 func (h *Handler) listQuizzes(ctx context.Context, in input, l *logLine) events.APIGatewayV2HTTPResponse {
-	quizzes, last, err := h.Store.ListQuizzes(ctx, in.limit, in.start)
+	quizzes, lastID, err := h.Store.ListQuizzes(ctx, in.limit, in.startID)
 	if err != nil {
 		return internalError(l, err)
 	}
 	var next *string
-	if last != nil {
-		b, _ := json.Marshal(map[string]map[string]string{"quizId": {"S": last["quizId"]}}) // a map of strings always marshals
+	if lastID != "" {
+		b, _ := json.Marshal(map[string]map[string]string{"quizId": {"S": lastID}}) // a map of strings always marshals
 		tok := base64.RawURLEncoding.EncodeToString(b)
 		next = &tok
 	}

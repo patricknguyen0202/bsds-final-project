@@ -23,7 +23,7 @@ var (
 type input struct {
 	pin, quizID string
 	limit       int
-	start       map[string]string // ExclusiveStartKey decoded from nextToken
+	startID     string // quizId of the ExclusiveStartKey decoded from nextToken
 	maxPlayers  int
 }
 
@@ -51,7 +51,7 @@ func parseRequest(req events.APIGatewayV2HTTPRequest, cfg Config) (input, error)
 			if err != nil || len(key) != 1 || len(key["quizId"]) != 1 || id == "" {
 				return in, errors.New("nextToken is not a valid pagination token")
 			}
-			in.start = map[string]string{"quizId": id}
+			in.startID = id
 		}
 
 	case routeGetQuiz:
@@ -81,14 +81,11 @@ func parseRequest(req events.APIGatewayV2HTTPRequest, cfg Config) (input, error)
 			body = string(b)
 		}
 		// UseNumber keeps maxPlayers as written, so 400.0 and 4e2 are rejected.
+		// A non-object fails to decode, except null, which leaves obj nil.
 		dec := json.NewDecoder(strings.NewReader(body))
 		dec.UseNumber()
-		var v any
-		if dec.Decode(&v) != nil || dec.Decode(new(any)) != io.EOF {
-			return in, errBody
-		}
-		obj, ok := v.(map[string]any)
-		if !ok {
+		var obj map[string]any
+		if dec.Decode(&obj) != nil || obj == nil || dec.Decode(new(any)) != io.EOF {
 			return in, errBody
 		}
 		id, _ := obj["quizId"].(string)
