@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        module: [infra/game-servers, infra/dynamodb, infra/fleet-manager]
+        module: [infra/game-servers, infra/dynamodb, infra/fleet-manager, infra/directory]
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
