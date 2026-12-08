@@ -78,6 +78,38 @@ Extra settings (defaults in `internal/game/config.go`): `QUIZZES_TABLE`, `RESULT
 `LOBBY_TICK_MS`, `PROGRESS_INTERVAL_MS`, `RESULTS_TOP_N`, `TERMINAL_TTL_SEC`, `HOST_TIMEOUT_SEC`
 (default 600), `LOBBY_IDLE_TIMEOUT_SEC` (default 1800).
 
+## Local stack (one command)
+
+`scripts/local_stack.sh` starts DynamoDB Local (Docker), creates the four tables, seeds the quiz
+`cs6650-week1`, then starts the game server and the Directory runner, and waits until each answers:
+
+```bash
+server/scripts/local_stack.sh up            # add --fresh to wipe the tables first
+python frontend/test/simulate.py --locality localhost --players 8
+server/scripts/local_stack.sh down          # also: status, restart
+```
+
+Needs Docker, the AWS CLI, Go and curl. Ports: `DDB_PORT` 8000, `GAME_PORT` 18080, `DIRECTORY_PORT` 8080
+(Jared's simulator expects 8080; the system tests expect the Directory on 3000), and `QUESTION_SEC`
+(default 5) sets the time limit of each question. It refuses to start if a port is taken by something
+else. Logs are in `$TMPDIR/quiz-local-stack`. The AWS settings it exports are only seen by the
+programs it starts, never by your shell.
+
+### Check that it works
+
+```bash
+server/scripts/local_stack.sh status       # gameserver and directory: running; DynamoDB Local: answering
+curl -s localhost:18080/healthz            # "status":"ok" (the server registered itself in DynamoDB)
+curl -s localhost:8080/quizzes             # the quiz cs6650-week1, 3 questions
+curl -s -X POST localhost:8080/games -d '{"quizId":"cs6650-week1","maxPlayers":50}'   # 201, a 6-digit pin
+python frontend/test/simulate.py --locality localhost --players 8 --quiet   # Host and 8 bots: COMPLETED
+```
+
+After the game, `GET /games/<pin>/results?limit=3` returns the leaderboard, and in DynamoDB the game
+is `ENDED` with `reservedSlots` 0 (point the AWS CLI at the emulator first, as the script prints).
+If a port is taken, `up` says which and stops; set `DDB_PORT`, `GAME_PORT` or `DIRECTORY_PORT`.
+When `up` cannot reach a service, read the logs it prints.
+
 ## Local Directory
 
 `cmd/directorylocal` runs the Directory (the same handler as the Lambda in `cmd/directory`) as a
