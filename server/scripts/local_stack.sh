@@ -10,20 +10,21 @@
 #   down     stop the game server and the Directory, and DynamoDB Local if this script started it
 #   status   show what is running
 #
-# Settings (environment): DDB_PORT 8000, GAME_PORT 18080, DIRECTORY_PORT 8080,
+# Settings (environment): DDB_PORT 8000, GAME_PORT 18080, DIRECTORY_PORT 3000,
 # QUESTION_SEC 5 (time limit of each quiz question, 5-120), plus anything the game
 # server reads (STRICT_TIMING, HOST_TIMEOUT_SEC, ...). Logs and binaries are in
 # $TMPDIR/quiz-local-stack.
 #
-# Then, for example:  python frontend/test/simulate.py --locality localhost --players 8
-# (Jared's simulator calls http://localhost:8080, so keep DIRECTORY_PORT at 8080 for it.
-#  The system tests expect the Directory on 3000: DIRECTORY_PORT=3000.)
+# Then, for example:
+#   python frontend/test/simulate.py --locality localhost --base-url http://localhost:3000 --players 8
+# The Directory is on 3000, where the system tests expect it, and away from 8080, which
+# Jared's fake local_server.py uses.
 set -euo pipefail
 
 server="$(cd "$(dirname "$0")/.." && pwd)"
 DDB_PORT="${DDB_PORT:-8000}"
 GAME_PORT="${GAME_PORT:-18080}"
-DIRECTORY_PORT="${DIRECTORY_PORT:-8080}"
+DIRECTORY_PORT="${DIRECTORY_PORT:-3000}"
 QUESTION_SEC="${QUESTION_SEC:-5}"
 state="${TMPDIR:-/tmp}/quiz-local-stack"
 container="quiz-local-ddb"
@@ -125,7 +126,7 @@ start_game_server() {
 
 start_directory() {
   if alive "$state/directory.pid"; then say "Directory already running (pid $(cat "$state/directory.pid"))"; return; fi
-  port_open "$DIRECTORY_PORT" && die "port $DIRECTORY_PORT is in use (another fake backend? set DIRECTORY_PORT, or stop it)"
+  port_open "$DIRECTORY_PORT" && die "port $DIRECTORY_PORT is in use (set DIRECTORY_PORT to another port, or stop what uses it)"
   PORT="$DIRECTORY_PORT" nohup "$state/directory" >"$state/directory.log" 2>&1 &
   echo $! >"$state/directory.pid"
   wait_for "the Directory" curl -sf "http://localhost:$DIRECTORY_PORT/quizzes"
@@ -151,7 +152,7 @@ up() {
   say "  DynamoDB Local  $AWS_ENDPOINT_URL"
   say "  Logs            $state/{gameserver,directory}.log"
   say
-  say "Play a game:  python frontend/test/simulate.py --locality localhost --players 8"
+  say "Play a game:  python frontend/test/simulate.py --locality localhost --base-url http://localhost:$DIRECTORY_PORT --players 8"
   say "To use the AWS CLI on the local tables, run first:"
   say "  export AWS_ENDPOINT_URL=$AWS_ENDPOINT_URL AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local AWS_DEFAULT_REGION=us-east-1"
   say "and afterwards: unset AWS_ENDPOINT_URL AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION"

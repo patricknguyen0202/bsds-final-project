@@ -85,12 +85,12 @@ Extra settings (defaults in `internal/game/config.go`): `QUIZZES_TABLE`, `RESULT
 
 ```bash
 server/scripts/local_stack.sh up            # add --fresh to wipe the tables first
-python frontend/test/simulate.py --locality localhost --players 8
+python frontend/test/simulate.py --locality localhost --base-url http://localhost:3000 --players 8
 server/scripts/local_stack.sh down          # also: status, restart
 ```
 
-Needs Docker, the AWS CLI, Go and curl. Ports: `DDB_PORT` 8000, `GAME_PORT` 18080, `DIRECTORY_PORT` 8080
-(Jared's simulator expects 8080; the system tests expect the Directory on 3000), and `QUESTION_SEC`
+Needs Docker, the AWS CLI, Go and curl. Ports: `DDB_PORT` 8000, `GAME_PORT` 18080, `DIRECTORY_PORT` 3000
+(where the system tests expect it; Jared's fake `local_server.py` uses 8080, so they do not clash), and `QUESTION_SEC`
 (default 5) sets the time limit of each question. It refuses to start if a port is taken by something
 else. Logs are in `$TMPDIR/quiz-local-stack`. The AWS settings it exports are only seen by the
 programs it starts, never by your shell.
@@ -100,9 +100,9 @@ programs it starts, never by your shell.
 ```bash
 server/scripts/local_stack.sh status       # gameserver and directory: running; DynamoDB Local: answering
 curl -s localhost:18080/healthz            # "status":"ok" (the server registered itself in DynamoDB)
-curl -s localhost:8080/quizzes             # the quiz cs6650-week1, 3 questions
-curl -s -X POST localhost:8080/games -d '{"quizId":"cs6650-week1","maxPlayers":50}'   # 201, a 6-digit pin
-python frontend/test/simulate.py --locality localhost --players 8 --quiet   # Host and 8 bots: COMPLETED
+curl -s localhost:3000/quizzes             # the quiz cs6650-week1, 3 questions
+curl -s -X POST localhost:3000/games -d '{"quizId":"cs6650-week1","maxPlayers":50}'   # 201, a 6-digit pin
+python frontend/test/simulate.py --locality localhost --base-url http://localhost:3000 --players 8 --quiet   # Host and 8 bots: COMPLETED
 ```
 
 After the game, `GET /games/<pin>/results?limit=3` returns the leaderboard, and in DynamoDB the game
@@ -124,7 +124,7 @@ The Fleet Manager call is only logged, there is no stage throttle, and a request
 of the five routes gets API Gateway's `404 {"message":"Not Found"}`. A full local stack is: DynamoDB
 Local with the four tables and a seeded quiz, a game server (`LOCAL=1 PORT=18080 go run
 ./cmd/gameserver`, which registers itself), then the Directory runner. Jared's `simulate.py
---locality localhost` calls `http://localhost:8080`, so run the runner with `PORT=8080` for it.
+--locality localhost` uses `http://localhost:8080` unless you pass `--base-url`, so give it the runner's URL.
 
 ## Tests
 
