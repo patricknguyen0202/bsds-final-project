@@ -78,6 +78,22 @@ Extra settings (defaults in `internal/game/config.go`): `QUIZZES_TABLE`, `RESULT
 `LOBBY_TICK_MS`, `PROGRESS_INTERVAL_MS`, `RESULTS_TOP_N`, `TERMINAL_TTL_SEC`, `HOST_TIMEOUT_SEC`
 (default 600), `LOBBY_IDLE_TIMEOUT_SEC` (default 1800).
 
+## Local Directory
+
+`cmd/directorylocal` runs the Directory (the same handler as the Lambda in `cmd/directory`) as a
+plain HTTP server, so the frontend and the system tests work on a laptop with DynamoDB Local:
+
+```bash
+export AWS_ENDPOINT_URL=http://localhost:8000 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local
+PORT=3000 go run ./cmd/directorylocal      # http://localhost:3000, the URL in system-tests/config/local.yaml
+```
+
+The Fleet Manager call is only logged, there is no stage throttle, and a request that matches none
+of the five routes gets API Gateway's `404 {"message":"Not Found"}`. A full local stack is: DynamoDB
+Local with the four tables and a seeded quiz, a game server (`LOCAL=1 PORT=18080 go run
+./cmd/gameserver`, which registers itself), then the Directory runner. Jared's `simulate.py
+--locality localhost` calls `http://localhost:8080`, so run the runner with `PORT=8080` for it.
+
 ## Tests
 
 ```bash

@@ -955,3 +955,90 @@ func TestAnswerAfterTheDeadline(t *testing.T) {
 	p.answer(0, 1, 10)
 	p.expectError("DEADLINE_PASSED")
 }
+
+// expectSilence fails if the client receives anything but lobby or progress
+// updates within d.
+func (c *client) expectSilence(d time.Duration) {
+	c.t.Helper()
+	deadline := time.Now().Add(d)
+	for {
+		_ = c.c.SetReadDeadline(deadline)
+		_, data, err := c.c.ReadMessage()
+		if err != nil {
+			return // the read timed out: nothing arrived
+		}
+		var m map[string]any
+		_ = json.Unmarshal(data, &m)
+		if m["type"] != "lobby" && m["type"] != "progress" {
+			c.t.Fatalf("unexpected message: %v", m)
+		}
+	}
+}
+
+// The timer and the early finish can both try to close a question. It must
+// close once, and each player must get exactly one `results`.
+func TestQuestionClosesOnlyOnce(t *testing.T) {
+	store := newFakeStore(Question{Text: "Q0", Options: []string{"a", "b", "c", "d"}, CorrectIndex: 1, TimeLimitMs: 150},
+		Question{Text: "Q1", Options: []string{"a", "b", "c", "d"}, CorrectIndex: 1, TimeLimitMs: 150})
+	h, url := startServer(t, testConfig(), store)
+	host := dial(t, url)
+	host.claim()
+	a, b := dial(t, url), dial(t, url)
+	a.join("a")
+	b.join("b")
+	host.send(map[string]any{"type": "start"})
+	host.expect("host_question")
+	a.expect("question")
+	b.expect("question")
+
+	a.answer(0, 1, 10)
+	b.answer(0, 1, 10)
+	a.expect("answer_ack")
+	b.expect("answer_ack")
+	a.expect("results")
+	b.expect("results")
+	if hr := host.expect("host_results"); hr["closedBy"] != "ALL_ANSWERED" {
+		t.Fatalf("host_results = %v", hr)
+	}
+
+	// Force a second close for the same question, as a late timer would, and
+	// let the real timer's deadline pass as well.
+	g := h.lookup(testPin)
+	g.mu.Lock()
+	h.closeQuestion(g, 0, "TIMER")
+	g.mu.Unlock()
+	time.Sleep(300 * time.Millisecond)
+
+	for name, c := range map[string]*client{"a": a, "b": b, "host": host} {
+		c.t.Run(name, func(t *testing.T) { c.expectSilence(150 * time.Millisecond) })
+	}
+}
+
+// A host who reconnects while the results are showing gets the stored
+// host_results again.
+func TestHostReconnectDuringResults(t *testing.T) {
+	_, url := startServer(t, testConfig(), newFakeStore(twoQuestions()...))
+	host := dial(t, url)
+	host.claim()
+	p := dial(t, url)
+	p.join("pat")
+	host.send(map[string]any{"type": "start"})
+	host.expect("host_question")
+	p.expect("question")
+	p.answer(0, 1, 100)
+	p.expect("answer_ack")
+	p.expect("results")
+	first := host.expect("host_results")
+
+	again := dial(t, url)
+	claimed := again.claim()
+	if claimed["phase"] != "RESULTS" || intOf(claimed, "qIndex") != 0 {
+		t.Fatalf("claimed = %v", claimed)
+	}
+	replay := again.expect("host_results")
+	if intOf(replay, "answered") != intOf(first, "answered") || replay["closedBy"] != first["closedBy"] ||
+		intOf(replay, "qIndex") != 0 || replay["isLastQuestion"] != false {
+		t.Errorf("replayed host_results = %v, want the one sent at the close: %v", replay, first)
+	}
+	host.expectClose(4009)
+}
