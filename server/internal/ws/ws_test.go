@@ -3,6 +3,7 @@ package ws
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -327,20 +328,25 @@ func TestSlowClientDoesNotBlockOthers(t *testing.T) {
 	}()
 
 	// Large frames so the slow client's TCP buffers fill and its writer blocks.
+	// Each round waits until the fast client has read the frame, so the fast
+	// client never has more than one queued and cannot be dropped too, however
+	// slow the machine (-race) is. The slow client's queue still fills.
 	big, _ := Prepare(map[string]string{"type": "question", "pad": strings.Repeat("x", 256<<10)})
 	const rounds = 80
 	var slowest time.Duration
-	for i := 0; i < rounds; i++ {
+	for i := 1; i <= rounds; i++ {
 		t0 := time.Now()
 		Broadcast(h.snapshot(), big)
 		slowest = max(slowest, time.Since(t0))
-		time.Sleep(5 * time.Millisecond)
+		waitFor(t, fmt.Sprintf("fast client to read frame %d", i), func() bool { return got.Load() >= int64(i) })
 	}
 	if slowest > 50*time.Millisecond {
 		t.Fatalf("a broadcast call blocked for %s", slowest)
 	}
 	waitFor(t, "slow client dropped", func() bool { return s.Stats().SlowConsumerCloses >= 1 })
-	waitFor(t, "fast client got everything", func() bool { return got.Load() == rounds })
+	if n := s.Stats().SlowConsumerCloses; n != 1 {
+		t.Fatalf("%d slow-consumer closes, want only the slow client", n)
+	}
 }
 
 func TestCloseWithSendsQueuedMessagesFirst(t *testing.T) {
