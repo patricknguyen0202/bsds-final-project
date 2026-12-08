@@ -9,11 +9,14 @@
 //	VERSION       Docker image tag reported in /healthz (default dev)
 //	LOCAL=1       skip EC2 metadata; use serverId local-<hostname> and ws://localhost:PORT
 //	PUBLIC_HOST   override the host in the advertised address
-//	SERVERS_TABLE, GAMES_TABLE   DynamoDB table names (default Servers, Games)
+//	SERVERS_TABLE, GAMES_TABLE, QUIZZES_TABLE, RESULTS_TABLE   DynamoDB table names
+//	              (default Servers, Games, Quizzes, Results)
 //	AWS_ENDPOINT_URL   DynamoDB Local, e.g. http://localhost:8000
+//	STRICT_TIMING, ANSWER_GRACE_MS, RESPONSE_SLACK_MS, LOBBY_TICK_MS,
+//	PROGRESS_INTERVAL_MS, RESULTS_TOP_N, TERMINAL_TTL_SEC   gameplay settings (internal/game/config.go)
 //
-// With LOCAL=1 and no AWS_ENDPOINT_URL, registration and heartbeats are only
-// logged and no DynamoDB is needed.
+// With LOCAL=1 and no AWS_ENDPOINT_URL there is no DynamoDB: registration and
+// heartbeats are only logged, and the stub handler answers connection tests.
 package main
 
 import (
@@ -27,6 +30,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/patricknguyen0202/bsds-final-project/server/internal/game"
 	"github.com/patricknguyen0202/bsds-final-project/server/internal/lifecycle"
 	"github.com/patricknguyen0202/bsds-final-project/server/internal/store"
 	"github.com/patricknguyen0202/bsds-final-project/server/internal/stub"
@@ -60,12 +64,9 @@ func main() {
 	}
 	info.Address = "ws://" + host + ":" + strconv.Itoa(port)
 
-	// Gameplay plugs in here. Until it exists, the stub handler answers
-	// connection-level messages so the layer can be tested and load tested.
-	handler := stub.New()
-	registry, err := newRegistry(ctx)
+	handler, registry, err := newBackend(ctx, info.ServerID)
 	if err != nil {
-		log.Fatalf("registry: %v", err)
+		log.Fatalf("backend: %v", err)
 	}
 
 	cfg := ws.DefaultConfig()
@@ -123,13 +124,29 @@ func main() {
 	log.Printf("stopped")
 }
 
-// newRegistry returns the DynamoDB registry (W2/W8), or a logging stand-in for
-// a purely local run.
-func newRegistry(ctx context.Context) (lifecycle.Registry, error) {
+// gameplay is what the connection layer and /healthz need from the game code.
+type gameplay interface {
+	ws.Handler
+	lifecycle.GameStats
+}
+
+// newBackend returns the gameplay handler and the registry (W2/W8), both on
+// DynamoDB. For a purely local run (LOCAL=1, no AWS_ENDPOINT_URL) there is no
+// DynamoDB, so it returns the stub handler and a logging registry.
+func newBackend(ctx context.Context, serverID string) (gameplay, lifecycle.Registry, error) {
 	if os.Getenv("LOCAL") == "1" && os.Getenv("AWS_ENDPOINT_URL") == "" {
-		return lifecycle.LogRegistry{Quiet: true}, nil
+		return stub.New(), lifecycle.LogRegistry{Quiet: true}, nil
 	}
-	return store.NewRegistry(ctx, store.TablesFromEnv())
+	tables := store.TablesFromEnv()
+	registry, err := store.NewRegistry(ctx, tables)
+	if err != nil {
+		return nil, nil, err
+	}
+	games, err := store.NewGames(ctx, tables)
+	if err != nil {
+		return nil, nil, err
+	}
+	return game.NewHandler(game.ConfigFromEnv(), games, serverID), registry, nil
 }
 
 func envStr(name, def string) string {
