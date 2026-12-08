@@ -33,22 +33,41 @@ const (
 	terminalTTL = 7 * 24 * time.Hour
 )
 
-// Tables names the two tables the registry touches.
+// Tables names the DynamoDB tables the game server uses. The registry needs
+// Servers and Games; gameplay also needs Quizzes and Results.
 type Tables struct {
 	Servers string
 	Games   string
+	Quizzes string
+	Results string
 }
 
-// TablesFromEnv reads SERVERS_TABLE and GAMES_TABLE (default Servers, Games).
+// TablesFromEnv reads SERVERS_TABLE, GAMES_TABLE, QUIZZES_TABLE and
+// RESULTS_TABLE (defaults Servers, Games, Quizzes, Results).
 func TablesFromEnv() Tables {
-	t := Tables{Servers: "Servers", Games: "Games"}
-	if v := os.Getenv("SERVERS_TABLE"); v != "" {
-		t.Servers = v
+	pick := func(env, def string) string {
+		if v := os.Getenv(env); v != "" {
+			return v
+		}
+		return def
 	}
-	if v := os.Getenv("GAMES_TABLE"); v != "" {
-		t.Games = v
+	return Tables{
+		Servers: pick("SERVERS_TABLE", "Servers"),
+		Games:   pick("GAMES_TABLE", "Games"),
+		Quizzes: pick("QUIZZES_TABLE", "Quizzes"),
+		Results: pick("RESULTS_TABLE", "Results"),
 	}
-	return t
+}
+
+// newClient builds a DynamoDB client from the standard AWS environment
+// (region, credentials, and AWS_ENDPOINT_URL for DynamoDB Local). The region
+// defaults to us-east-1, the region used by api.yaml.
+func newClient(ctx context.Context) (*dynamodb.Client, error) {
+	cfg, err := config.LoadDefaultConfig(ctx, config.WithDefaultRegion("us-east-1"))
+	if err != nil {
+		return nil, fmt.Errorf("load aws config: %w", err)
+	}
+	return dynamodb.NewFromConfig(cfg), nil
 }
 
 // Registry is the DynamoDB implementation of lifecycle.Registry.
@@ -58,15 +77,13 @@ type Registry struct {
 	now    func() time.Time
 }
 
-// NewRegistry builds a client from the standard AWS environment (region,
-// credentials, and AWS_ENDPOINT_URL for DynamoDB Local). The region defaults
-// to us-east-1, the region used by api.yaml.
+// NewRegistry builds a registry on a client from newClient.
 func NewRegistry(ctx context.Context, tables Tables) (*Registry, error) {
-	cfg, err := config.LoadDefaultConfig(ctx, config.WithDefaultRegion("us-east-1"))
+	db, err := newClient(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("load aws config: %w", err)
+		return nil, err
 	}
-	return &Registry{db: dynamodb.NewFromConfig(cfg), tables: tables, now: time.Now}, nil
+	return &Registry{db: db, tables: tables, now: time.Now}, nil
 }
 
 // serverRow is the Servers item written at startup.

@@ -47,20 +47,48 @@ microseconds to milliseconds, and the writes happen in parallel on each socket's
 is the one behavior not in `api.yaml` yet (`CloseTryAgainLater` = 1013 is used when the close frame
 can still be queued).
 
-## Plugging in gameplay and storage
+## Gameplay and storage
 
-Two lines in `cmd/gameserver/main.go`:
+`cmd/gameserver/main.go` builds the backend in `newBackend`:
 
-- `handler := stub.New()` → the gameplay Handler. It implements `ws.Handler`:
-  `OnMessage(c, env, raw)` for every client message and `OnClose(c)` when a socket goes away.
-  Calls for one socket are in order; calls for different sockets run at the same time, so lock per
-  game. Use `c.SetSession` / `c.Session` to attach the player or host to the socket,
-  `c.Send(v)` for personal messages (`joined`, `results`), `ws.Prepare` + `ws.Broadcast` for
-  `question`, and `c.CloseWith(code, reason)` for 1000 / 4001 / 4009. Implementing
-  `lifecycle.GameStats` (`ActiveGames`, `Reserved`) feeds heartbeats and `/healthz`.
-- `registry := lifecycle.LogRegistry{}` → the DynamoDB registry. It implements
-  `lifecycle.Registry`: `Register` is W2, `Heartbeat` is W8 (return `lifecycle.ErrNotRegistered` when
-  the `attribute_exists` condition fails; the server then shuts down).
+- **On DynamoDB** (the default, and with `LOCAL=1` plus `AWS_ENDPOINT_URL`): the gameplay handler in
+  `internal/game` and the DynamoDB registry in `internal/store`.
+- **Purely local** (`LOCAL=1`, no `AWS_ENDPOINT_URL`): the throwaway `internal/stub` handler and a
+  logging registry, so the connection layer can be run without any database.
 
-Startup order: read instance ID / public IP / AZ (IMDSv2) → listen (`/healthz` = `starting`) →
-`Register` with retry → `/healthz` = `ok` → heartbeat every 10 s.
+`internal/game` implements `ws.Handler` and `lifecycle.GameStats`. The rules and every message are in
+`specs/gameplay-websocket.yaml`; the DynamoDB writes are in `docs/data-storage-spec.md`.
+
+Implemented: `host_claim` (W3, and the host reconnecting), `join`, `rejoin` with `snapshot`, `start`
+(W4), questions, `answer` with its checks, closing a question (timer, everyone answered, or a player
+leaving), scoring and ranks, `next`, `end`, `final`, the end write (W5), the lobby updates, the
+host-timeout (`HOST_TIMEOUT`) and lobby-idle (`LOBBY_TIMEOUT`) timers.
+
+Close codes: 1011 when `host_claim` cannot read the game or the quiz; 1013 comes from the
+connection layer when a client cannot keep up.
+
+Not done: a load test with many players, and anything on AWS beyond registration (see
+`specs/gameplay-websocket.yaml`, `x-acceptance-tests`).
+
+Gameplay never waits on DynamoDB, except the first `host_claim`. W4 and W5 run in goroutines; W5
+retries with backoff and removes the game from memory when it finishes.
+
+Extra settings (defaults in `internal/game/config.go`): `QUIZZES_TABLE`, `RESULTS_TABLE`,
+`STRICT_TIMING` (`false` lets bots send any `responseMs`), `ANSWER_GRACE_MS`, `RESPONSE_SLACK_MS`,
+`LOBBY_TICK_MS`, `PROGRESS_INTERVAL_MS`, `RESULTS_TOP_N`, `TERMINAL_TTL_SEC`, `HOST_TIMEOUT_SEC`
+(default 600), `LOBBY_IDLE_TIMEOUT_SEC` (default 1800).
+
+## Tests
+
+```bash
+go test -race ./...    # gameplay tests use a fake store; DynamoDB tests are skipped
+```
+
+The `internal/store` tests need DynamoDB Local and are skipped without it:
+
+```bash
+docker run -d --rm --name ddb-local -p 8000:8000 amazon/dynamodb-local
+AWS_ENDPOINT_URL=http://localhost:8000 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local \
+  go test -race ./internal/store
+docker stop ddb-local
+```
