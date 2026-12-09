@@ -1,0 +1,11 @@
+# Frontend clients (host, player, bots) and their tests. Python 3.11+.
+#   python3 -m venv frontend/.venv
+#   frontend/.venv/bin/pip install -r frontend/requirements.txt
+
+# Directory API (HTTP)
+requests==2.34.2
+# Game server (WebSocket)
+websockets==17.4
+
+# Tests (frontend/test)
+pytest==9.2.0
