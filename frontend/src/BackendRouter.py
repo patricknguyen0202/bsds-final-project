@@ -6,7 +6,7 @@ subclasses from BackendTypes, so callers never inspect status codes or JSON.
 
 Locality:
   'fake'      -> data comes from FakeDatabase
-  'localhost' -> HTTP to http://localhost:8080 (or base_url)
+  'localhost' -> HTTP to http://localhost:3000 (or base_url)
   'aws'       -> HTTP to base_url (required)
 
 Random error injection works in every locality. With random_errors=True, each call
@@ -53,7 +53,7 @@ from GameConnection import open_websocket
 logger = logging.getLogger(__name__)
 
 LOCALITIES = ("fake", "localhost", "aws")
-LOCALHOST_URL = "http://localhost:8080"
+LOCALHOST_URL = "http://localhost:3000"
 REQUEST_TIMEOUT_SEC = 5
 DEFAULT_ERROR_PERCENT = 10.0
 DEFAULT_MAX_RETRIES = 5

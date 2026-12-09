@@ -44,12 +44,17 @@ def main(argv=None):
     parser.add_argument("--players", type=int, default=5, help="number of bot players (default: 5)")
     parser.add_argument("--quiz", default="cs6650-week1", help="quiz id (default: cs6650-week1)")
     parser.add_argument("--locality", choices=["fake", "localhost", "aws"], default="fake")
-    parser.add_argument("--base-url", default=None, help="Directory/game server URL for aws")
+    parser.add_argument("--base-url", default=None,
+                        help="Directory API URL (required for aws unless DIRECTORY_URL is set)")
     parser.add_argument("--debug", action="store_true", help="show debug logging")
     parser.add_argument("--quiet", action="store_true", help="hide per-question output")
     add_error_injection_args(parser)
     add_retry_args(parser)
     args = parser.parse_args(argv)
+    if args.locality == "aws":
+        args.base_url = args.base_url or os.environ.get("DIRECTORY_URL")
+        if not args.base_url:
+            parser.error("--locality aws needs the Directory URL: pass --base-url or set DIRECTORY_URL")
     injection = error_injection_kwargs(parser, args)
     retries = retry_kwargs(parser, args)
 

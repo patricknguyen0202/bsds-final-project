@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import logging
+import os
 import re
 from random import random
 
@@ -87,6 +88,15 @@ def parse_args(argv=None):
         help='Where the backend runs (default: "fake").',
     )
     parser.add_argument(
+        "--base-url",
+        dest="base_url",
+        default=None,
+        help="Directory API URL, e.g. https://abc123.execute-api.us-east-1.amazonaws.com "
+             "(terraform -chdir=infra/directory output -raw directory_url). "
+             "Required for --locality aws unless DIRECTORY_URL is set. "
+             "For localhost it overrides http://localhost:3000.",
+    )
+    parser.add_argument(
         "--debug",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -102,6 +112,10 @@ def parse_args(argv=None):
     add_error_injection_args(parser)
     add_retry_args(parser)
     args = parser.parse_args(argv)
+    if args.locality == "aws":
+        args.base_url = args.base_url or os.environ.get("DIRECTORY_URL")
+        if not args.base_url:
+            parser.error("--locality aws needs the Directory URL: pass --base-url or set DIRECTORY_URL")
     args.error_injection = error_injection_kwargs(parser, args)
     args.retry = retry_kwargs(parser, args)
     return args
@@ -369,7 +383,7 @@ if __name__ == "__main__":
     #Set global variable for random selections based on command line argument
     RANDOM_SELECTIONS = args.sim_clicks
     # Initialize the backend router with the locality, error injection and retry settings
-    backend = BackendRouter(args.locality, **args.error_injection, **args.retry)
+    backend = BackendRouter(args.locality, base_url=args.base_url, **args.error_injection, **args.retry)
 
     #Set up logging based on command line argument
     setup_logging(args.debug)
