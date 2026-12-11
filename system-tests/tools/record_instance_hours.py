@@ -5,6 +5,9 @@
   --start/--end         instance-hours of the ASG's instances inside that window
                         (UTC, ISO 8601; --end defaults to now), and how they compare
                         with the baseline for the same window.
+  --instance-type/--price
+                        override config/aws.yaml's instance type and price per hour
+                        (S8 runs on t3.small).
   --dry-run             print the AWS call instead of making it.
 
 The JSON result goes to stdout; redirect it to keep it.
@@ -16,6 +19,7 @@ instance for about an hour only, so run this right after a stress run.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import re
 import sys
@@ -114,12 +118,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--hours", type=float, default=1.0, help="baseline length (default 1)")
     parser.add_argument("--start", type=_utc, help="window start, UTC ISO 8601")
     parser.add_argument("--end", type=_utc, help="window end, UTC ISO 8601 (default now)")
+    parser.add_argument("--instance-type", help="override config/aws.yaml instance_type")
+    parser.add_argument("--price", type=float, help="override config/aws.yaml price_per_hour")
     parser.add_argument("--dry-run", action="store_true", help="print the AWS call only")
     args = parser.parse_args(argv)
 
     aws = load_settings("aws").aws
     if aws is None:
         parser.error("config/aws.yaml has no aws section")
+    if args.instance_type:
+        aws = dataclasses.replace(aws, instance_type=args.instance_type)
+    if args.price is not None:
+        aws = dataclasses.replace(aws, price_per_hour=args.price)
     if args.baseline:
         result = baseline(aws, args.hours)
     else:

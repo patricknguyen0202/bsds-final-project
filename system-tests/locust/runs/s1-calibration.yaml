@@ -1,22 +1,27 @@
-# S1 calibration: how many bots one Locust worker runs while its CPU stays under about 70%.
-# Against Hao's stub (direct join mode): one game, 1k -> 2k bots in 250-bot steps. The
-# worker count stays fixed, so bots per worker rise with every step. The result is
-# bots_per_worker_under_target in results/<run_id>/locust-s1-calibration.json.
+# S1 calibration: how many bots one Locust worker can run while its CPU stays under
+# cpu_target_percent. One game per step, growing from 1,000 to 2,000 players; the
+# worker count stays fixed for the whole run. The result (bots per worker under the
+# target) is in orchestrator.json and sets the worker count for every later run.
 name: s1-calibration
 ids: [S1]
-target: aws                    # config/aws.yaml gives the server URL
-join_mode: direct              # stub: no Directory, a random PIN, any host token
-capacity: 32000                # must equal the live /healthz capacity
-bots_per_game: 2000
-step_users: [1000, 1250, 1500, 1750, 2000]
-step_hold_s: 120               # about 6 questions per step
-spawn_rate: 50                 # users per second while a step ramps up
-answers:                       # the stub has no answer key, so choices are random
-  min_response_ms: 300
-  max_response_ms: 2000
-direct:
-  host_token: loadgen-host-token
-  first_question_after_s: 10
-  question_interval_s: 20
+target: aws
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 200
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 30
+results_pause_s: 3
 cpu_target_percent: 70
 cpu_sample_s: 5
+steps:
+  - name: s1-1000
+    games: [{players: 1000}]
+  - name: s1-1250
+    games: [{players: 1250}]
+  - name: s1-1500
+    games: [{players: 1500}]
+  - name: s1-1750
+    games: [{players: 1750}]
+  - name: s1-2000
+    games: [{players: 2000}]

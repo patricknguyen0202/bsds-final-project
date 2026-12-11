@@ -1,15 +1,9 @@
-# AWS stack (Learner Lab, us-east-1). Values marked TODO(team) are stack outputs
-# that change every session; fill them in from Terraform and the Directory deploy.
+# AWS stack (Learner Lab, us-east-1). The Directory URL changes with each deploy and
+# comes from DIRECTORY_URL (printed by aws_deploy.sh). TODO(team): check the price.
 target: aws
 
-server:
-  handler: stub                        # stub | game: switch to `game` when the real handler is deployed
-  http_url: http://TODO:8080           # TODO(team): one game server's public IP
-  ws_url: ws://TODO:8080/ws            # TODO(team): same server
-  capacity: 32000                      # Terraform variable `capacity`
-
 directory:
-  url: https://TODO.execute-api.us-east-1.amazonaws.com   # TODO(team): API Gateway URL
+  url: https://TODO.execute-api.us-east-1.amazonaws.com   # overridden by DIRECTORY_URL (printed at the end of server/scripts/aws_deploy.sh)
 
 dynamodb:
   region: us-east-1
@@ -21,9 +15,6 @@ dynamodb:
     results: Results
   test_prefix: systest-
 
-timing:
-  answer_grace_ms: 1000                # contract default until ANSWER_GRACE_MS exists
-
 aws:
   region: us-east-1
   asg_name: quiz-game-servers          # Terraform output `asg_name` (default name prefix "quiz")
@@ -32,3 +23,4 @@ aws:
   price_per_hour: 0.0832               # TODO(team): t3.large on-demand, us-east-1, Linux; check before reporting
   min_active_servers: 1
   min_spare_servers: 1
+  directory_function: quiz-directory   # Terraform output `function_name` of infra/directory ("${var.name}-directory", name default "quiz")

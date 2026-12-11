@@ -1,22 +1,20 @@
-"""Read and seed DynamoDB for white-box tests.
+"""Read and seed DynamoDB for the stress runs.
 
 Works against DynamoDB Local or AWS: the endpoint and table names come from
 ``config/<target>.yaml``. Uses the low-level boto3 client. Items are returned as
 plain dicts with DynamoDB numbers turned into ``int`` (or ``float`` when not whole).
 
-Only what the current tests use is here: ``server`` (F13-W), ``put_quiz`` and
-``delete_quiz`` (test setup), and ``wait_for``.
+Only what the runs use is here: ``server`` (``Servers.reserved`` checks), ``game``
+(which server a game landed on) and ``put_quiz`` / ``delete_quiz`` (the run's quiz).
 
-The tests write and delete only their own quizzes (IDs start with the test prefix).
-Games and results are written by the Directory and the game servers, not by the
-tests, and deleting them by hand could break the storage-spec invariants.
+The runs write and delete only their own quizzes (IDs start with the test prefix).
+Games and results are written by the Directory and the game servers and are never
+deleted by hand.
 """
 
 from __future__ import annotations
 
-import time
 import uuid
-from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
@@ -54,7 +52,15 @@ class DynamoInspector:
         item = resp.get("Item")
         return _from_dynamo(item) if item else None
 
-    # ---- test setup (tests may write their own quizzes) ----
+    def game(self, pin: str) -> dict[str, Any] | None:
+        """The ``Games`` row for ``pin``, or None if there is none."""
+        resp = self.client.get_item(
+            TableName=self.tables.games, Key={"pin": {"S": pin}}, ConsistentRead=True
+        )
+        item = resp.get("Item")
+        return _from_dynamo(item) if item else None
+
+    # ---- run setup (runs write only their own quizzes) ----
 
     def put_quiz(self, quiz: dict[str, Any], name: str = "quiz") -> str:
         """Write ``quiz`` (fixture JSON) under a fresh test-prefixed ID and return the ID.
@@ -69,25 +75,6 @@ class DynamoInspector:
     def delete_quiz(self, quiz_id: str) -> None:
         """Delete the quiz ``quiz_id`` (one that ``put_quiz`` wrote)."""
         self.client.delete_item(TableName=self.tables.quizzes, Key={"quizId": {"S": quiz_id}})
-
-
-def wait_for(
-    pred: Callable[[], Any], timeout: float, interval: float = 1.0, what: str = "condition"
-) -> float:
-    """Poll ``pred`` until it returns something truthy; return the seconds it took.
-
-    Raises ``TimeoutError`` if it is still falsy after ``timeout`` seconds. ``pred`` is
-    always checked at least once, and once more at the deadline.
-    """
-    start = time.monotonic()
-    deadline = start + timeout
-    while True:
-        if pred():
-            return time.monotonic() - start
-        now = time.monotonic()
-        if now >= deadline:
-            raise TimeoutError(f"{what} not met within {timeout:g} s")
-        time.sleep(min(interval, deadline - now))
 
 
 def _to_dynamo(item: dict[str, Any]) -> dict[str, Any]:

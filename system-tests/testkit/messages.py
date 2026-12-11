@@ -1,7 +1,7 @@
-"""Builders for every client -> server WebSocket message, each with a fresh ``reqId``.
+"""Builders for the client -> server WebSocket messages the runs send, each with a fresh ``reqId``.
 
 To send something malformed (bad JSON, a missing field), build the dict by hand or
-pass a string to ``AsyncGameSocket.send``, which sends strings as they are.
+pass a string to ``SyncGameSocket.send``, which sends strings as they are.
 """
 
 from __future__ import annotations
@@ -41,10 +41,6 @@ def start() -> dict[str, Any]:
 
 def next_() -> dict[str, Any]:
     return _msg("next")
-
-
-def end() -> dict[str, Any]:
-    return _msg("end")
 
 
 def answer(q_index: int, choice: int, response_ms: int) -> dict[str, Any]:

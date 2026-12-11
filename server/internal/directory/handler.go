@@ -7,6 +7,7 @@
 package directory
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -16,7 +17,9 @@ import (
 	"maps"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -62,10 +65,26 @@ type Config struct {
 	MaxPlayersLimit         int
 	DefaultMaxPlayers       int
 	NoCapacityRetryAfterSec int
+
+	// PlacementStrategy (PLACEMENT_STRATEGY) orders the servers createGame
+	// tries: best_fit (the default, and the spec's rule), worst_fit or
+	// round_robin. The other two exist for the S8 allocation comparison in
+	// system-tests. Empty means best_fit. The round-robin cursor lives in
+	// memory, so it holds only while one warm Lambda handles the creates; S8
+	// creates games one at a time and records where each game landed.
+	PlacementStrategy string
 }
+
+// Placement strategies (Config.PlacementStrategy).
+const (
+	placeBestFit    = "best_fit"
+	placeWorstFit   = "worst_fit"
+	placeRoundRobin = "round_robin"
+)
 
 // ConfigFromEnv reads the environment and applies the spec defaults.
 // FLEET_MANAGER_FUNCTION is required.
+// An unknown PLACEMENT_STRATEGY is an error.
 func ConfigFromEnv() (Config, error) {
 	c := Config{
 		ServersTable: "Servers", GamesTable: "Games", QuizzesTable: "Quizzes", ResultsTable: "Results",
@@ -96,6 +115,10 @@ func ConfigFromEnv() (Config, error) {
 			}
 			*dst = n
 		}
+	}
+	c.PlacementStrategy = cmp.Or(os.Getenv("PLACEMENT_STRATEGY"), placeBestFit)
+	if !slices.Contains([]string{placeBestFit, placeWorstFit, placeRoundRobin}, c.PlacementStrategy) {
+		return c, fmt.Errorf("PLACEMENT_STRATEGY=%q: want best_fit, worst_fit or round_robin", c.PlacementStrategy)
 	}
 	return c, nil
 }
@@ -184,6 +207,9 @@ type Handler struct {
 	NewPin func() string
 	Sleep  func(time.Duration)
 	Log    io.Writer
+
+	mu         sync.Mutex // guards lastServer; the local runner serves requests concurrently
+	lastServer string     // round_robin cursor: the server of the last game created
 }
 
 // apiError is the api.yaml Error body.

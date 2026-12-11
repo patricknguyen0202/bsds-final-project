@@ -1,0 +1,21 @@
+# Smoke run against the local stack (server/scripts/local_stack.sh up): one small game,
+# two games at once, then a game with a rejoin storm. Checks the whole run path (games,
+# hosts, bots, rejoin, output files and report) before any AWS run. No doc ID.
+name: smoke
+ids: []
+target: local
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 20
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 5
+results_pause_s: 3
+steps:
+  - name: one-game
+    games: [{players: 20}]
+  - name: two-games
+    games: [{players: 10, count: 2}]
+  - name: rejoin-storm
+    games: [{players: 20}]
+    rejoin_storm: {after_question: 2, fraction: 0.5, wait_s: 10}

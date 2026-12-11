@@ -254,3 +254,37 @@ func TestBase64Body(t *testing.T) {
 		t.Errorf("got %d %s %v, want 201", resp.StatusCode, resp.Body, err)
 	}
 }
+
+func TestPlacementStrategies(t *testing.T) {
+	for _, tc := range []struct {
+		strategy string
+		want     []string // server of each create, in order
+	}{
+		{"", []string{"a"}}, // empty means best_fit
+		{placeBestFit, []string{"a", "a"}},
+		{placeWorstFit, []string{"b", "b"}},
+		{placeRoundRobin, []string{"a", "b", "a"}},
+	} {
+		t.Run(tc.strategy, func(t *testing.T) {
+			f := newFake(t)
+			f.h.Config.PlacementStrategy = tc.strategy
+			for i, want := range tc.want {
+				var got struct{ WsURL string }
+				if resp := f.post(t, &got); resp.StatusCode != 201 {
+					t.Fatalf("create %d: got %d, want 201", i+1, resp.StatusCode)
+				}
+				if w := f.store.writes[len(f.store.writes)-1]; w.ServerID != want {
+					t.Errorf("create %d on %s, want %s", i+1, w.ServerID, want)
+				}
+			}
+		})
+	}
+}
+
+func TestUnknownPlacementStrategy(t *testing.T) {
+	t.Setenv("FLEET_MANAGER_FUNCTION", "quiz-fleet-manager")
+	t.Setenv("PLACEMENT_STRATEGY", "random")
+	if _, err := ConfigFromEnv(); err == nil || !strings.Contains(err.Error(), "random") {
+		t.Fatalf("got %v, want an error naming the unknown strategy", err)
+	}
+}

@@ -74,6 +74,7 @@ func (h *Handler) createGame(ctx context.Context, in input, l *logLine) events.A
 		slices.SortFunc(candidates, func(a, b Server) int {
 			return cmp.Or(cmp.Compare(a.Capacity-a.Reserved, b.Capacity-b.Reserved), strings.Compare(a.ServerID, b.ServerID))
 		})
+		candidates = h.reorder(candidates) // test-only strategies; best_fit keeps the order above
 		if len(candidates) == 0 {
 			break
 		}
@@ -87,6 +88,9 @@ func (h *Handler) createGame(ctx context.Context, in input, l *logLine) events.A
 				switch {
 				case err == nil:
 					l.Pin, l.ServerID = &g.Pin, &s.ServerID
+					h.mu.Lock()
+					h.lastServer = s.ServerID
+					h.mu.Unlock()
 					// This used the spare if s was empty and no other fresh server is.
 					if s.Reserved == 0 && !slices.ContainsFunc(servers, func(o Server) bool {
 						return o.ServerID != s.ServerID && fresh(o) && o.Reserved == 0
@@ -131,6 +135,29 @@ func (h *Handler) createGame(ctx context.Context, in input, l *logLine) events.A
 		Message:       fmt.Sprintf("No game server has %d free slots. Capacity is starting; retry shortly.", n),
 		RetryAfterSec: h.Config.NoCapacityRetryAfterSec,
 	})
+}
+
+// reorder applies the test-only placement strategies (Config.PlacementStrategy) to the
+// candidates, which arrive in best-fit order. best_fit (the default) keeps that order.
+//   - worst_fit: the most free slots first, then serverId;
+//   - round_robin: by serverId, starting after the server of the last game created
+//     (wrapping around).
+func (h *Handler) reorder(candidates []Server) []Server {
+	switch h.Config.PlacementStrategy {
+	case placeWorstFit:
+		slices.SortFunc(candidates, func(a, b Server) int {
+			return cmp.Or(cmp.Compare(b.Capacity-b.Reserved, a.Capacity-a.Reserved), strings.Compare(a.ServerID, b.ServerID))
+		})
+	case placeRoundRobin:
+		slices.SortFunc(candidates, func(a, b Server) int { return strings.Compare(a.ServerID, b.ServerID) })
+		h.mu.Lock()
+		last := h.lastServer
+		h.mu.Unlock()
+		if i := slices.IndexFunc(candidates, func(s Server) bool { return s.ServerID > last }); i > 0 {
+			candidates = append(slices.Clone(candidates[i:]), candidates[:i]...)
+		}
+	}
+	return candidates
 }
 
 // notify invokes the Fleet Manager. A failure is logged and never changes

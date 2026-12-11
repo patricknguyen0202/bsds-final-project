@@ -1,15 +1,6 @@
-# Local stack: DynamoDB Local, the Go game server and the local Directory runner,
-# all started by server/scripts/local_stack.sh up (default ports below).
+# Local stack for the smoke run: DynamoDB Local, the Go game server and the local
+# Directory runner, all started by server/scripts/local_stack.sh up (default ports).
 target: local
-
-server:
-  # `stub` = Hao's stub handler (any PIN works, no lobby/results/final);
-  # `game` = the real gameplay handler. Tests marked needs_gameplay skip on `stub`.
-  handler: game
-  # local_stack.sh GAME_PORT default; 8080 is left to Jared's fake local_server.py.
-  http_url: http://localhost:18080     # /healthz lives here
-  ws_url: ws://localhost:18080/ws
-  capacity: 32000                      # CAPACITY in effect (server default)
 
 directory:
   url: http://localhost:3000           # cmd/directorylocal, local_stack.sh DIRECTORY_PORT default
@@ -22,20 +13,4 @@ dynamodb:
     games: Games
     quizzes: Quizzes
     results: Results
-  test_prefix: systest-                # IDs of items the tests write, removed on cleanup
-
-timing:
-  # Value in effect: the server's ANSWER_GRACE_MS (default 1000).
-  answer_grace_ms: 1000
-
-local:
-  # Normally the whole stack is started with server/scripts/local_stack.sh up.
-  # These keys describe the same game server start, for reference.
-  game_server_cmd: [go, run, ./cmd/gameserver]
-  game_server_cwd: ../server
-  game_server_env:
-    LOCAL: "1"
-    PORT: "18080"
-    AWS_ENDPOINT_URL: http://localhost:8000
-    AWS_ACCESS_KEY_ID: local
-    AWS_SECRET_ACCESS_KEY: local
+  test_prefix: systest-                # IDs of items the runs write

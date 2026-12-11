@@ -1,1 +1,1 @@
-"""Test toolkit shared by the pytest suites and Locust."""
+"""Shared code for the Locust stress runs and their tools."""

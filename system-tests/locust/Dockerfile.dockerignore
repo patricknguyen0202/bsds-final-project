@@ -1,6 +1,5 @@
 # The build context is the repo root; send only what the image needs.
 *
-!api.yaml
 !system-tests/pyproject.toml
 !system-tests/testkit
 !system-tests/config
