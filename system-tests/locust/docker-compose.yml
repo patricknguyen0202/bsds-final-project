@@ -1,0 +1,31 @@
+# Locust cluster: one master (web UI on port 8089) and N workers (--scale worker=N).
+# Host networking, so workers on other load generators can reach the master on 5557:
+# there, start only workers with MASTER_HOST=<master private ip>.
+# RUN picks locust/runs/<RUN>.yaml. Run files, config and results are mounted, so a run
+# file or config change needs no rebuild, and results land in system-tests/results/.
+# Export DIRECTORY_URL (printed by aws_deploy.sh) where the master runs, before
+# `docker compose up`; workers get the URL from the master.
+services:
+  master:
+    build:
+      context: ../..
+      dockerfile: system-tests/locust/Dockerfile
+    image: quiz-locust
+    command: ["--master", "--run", "${RUN:-smoke}"]
+    network_mode: host
+    environment: &env
+      DIRECTORY_URL: "${DIRECTORY_URL:-}"
+    ulimits: &ulimits
+      nofile: {soft: 1048576, hard: 1048576}
+    volumes: &mounts
+      - ./runs:/app/system-tests/locust/runs:ro
+      - ../config:/app/system-tests/config:ro
+      - ../results:/app/system-tests/results
+
+  worker:
+    image: quiz-locust
+    command: ["--worker", "--master-host", "${MASTER_HOST:-127.0.0.1}", "--run", "${RUN:-smoke}"]
+    network_mode: host
+    environment: *env
+    ulimits: *ulimits
+    volumes: *mounts

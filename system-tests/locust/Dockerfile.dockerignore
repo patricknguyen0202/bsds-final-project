@@ -1,0 +1,8 @@
+# The build context is the repo root; send only what the image needs.
+*
+!system-tests/pyproject.toml
+!system-tests/testkit
+!system-tests/config
+!system-tests/fixtures
+!system-tests/locust
+**/__pycache__

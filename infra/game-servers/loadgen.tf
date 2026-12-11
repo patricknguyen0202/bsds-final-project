@@ -5,6 +5,11 @@
 # Each one has the game server image pulled and ready; run the load tool with
 #   docker run --rm --network host --ulimit nofile=1048576:1048576 \
 #     --entrypoint /conntest <image> -url ws://<server-private-ip>:8080/ws ...
+#
+# For the Locust stress runs (system-tests/): workers on any load generator reach a
+# master on another one on port 5557; the master's web UI (8089) is open to
+# locust_ui_cidrs only. The Locust image is pulled at run time (see
+# system-tests/locust/push_image.sh), not at boot.
 
 variable "loadgen_count" {
   type    = number
@@ -14,6 +19,12 @@ variable "loadgen_count" {
 variable "loadgen_instance_type" {
   type    = string
   default = "t3.large"
+}
+
+variable "locust_ui_cidrs" {
+  description = "CIDRs allowed to open the Locust web UI (port 8089) on the load generators."
+  type        = list(string)
+  default     = []
 }
 
 resource "aws_security_group" "loadgen" {
@@ -31,6 +42,28 @@ resource "aws_vpc_security_group_egress_rule" "loadgen_all" {
   security_group_id = aws_security_group.loadgen[0].id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "loadgen_locust_master" {
+  count = var.loadgen_count > 0 ? 1 : 0
+
+  security_group_id            = aws_security_group.loadgen[0].id
+  description                  = "Locust workers to master"
+  referenced_security_group_id = aws_security_group.loadgen[0].id
+  ip_protocol                  = "tcp"
+  from_port                    = 5557
+  to_port                      = 5557
+}
+
+resource "aws_vpc_security_group_ingress_rule" "loadgen_locust_ui" {
+  for_each = var.loadgen_count > 0 ? toset(var.locust_ui_cidrs) : toset([])
+
+  security_group_id = aws_security_group.loadgen[0].id
+  description       = "Locust web UI"
+  cidr_ipv4         = each.value
+  ip_protocol       = "tcp"
+  from_port         = 8089
+  to_port           = 8089
 }
 
 resource "aws_instance" "loadgen" {
