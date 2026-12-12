@@ -543,7 +543,8 @@ components:
         * `now <= deadline` (qSentAt + timeLimit + 1 s grace);
         * `0 <= responseMs <= (now - qSentAt) + 500`.
 
-        Points for a correct answer = round(1000 × (1 − responseMs / (2 × timeLimitMs))).
+        Points for a correct answer = round(1000 × (1 − responseMs / (2 × timeLimitMs))),
+        where halves round up (962.5 -> 963, as Go's math.Round).
         Points for a wrong answer = 0.
       required: [type, qIndex, choice, responseMs]
       properties:

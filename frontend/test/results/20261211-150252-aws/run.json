@@ -1,0 +1,25 @@
+{
+  "stack": "aws",
+  "directory_url": "https://mhniymepak.execute-api.us-east-1.amazonaws.com",
+  "quiz": "cs6650-week1",
+  "git": "4abbaa8",
+  "started": "2026-12-11T15:03:04",
+  "clock": {
+    "calibrated": true,
+    "rate": 0.9310500446761931,
+    "wall_offset_ms": -2117.539167404175,
+    "span_sec": 11.566761255264282,
+    "max_rtt_ms": 52.342901937663555,
+    "server": "pool.ntp.org",
+    "at": 1797019386.1068113
+  },
+  "finished": "2026-12-11T15:36:02",
+  "clock_end": {
+    "rate": 0.9363903651456172,
+    "wall_offset_ms": -764.3301486968994,
+    "span_sec": 6.2999818325042725,
+    "max_rtt_ms": 19.683265942148864,
+    "ntp_time": 1797021369.6608715,
+    "mono_at_ntp_time": 755156.6758814695
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "test/system/test_directory.py::test_F2B_create_game": {
+    "outcome": "passed",
+    "duration_sec": 10.777564594056457,
+    "id": "F2-B",
+    "feature": "Create game"
+  },
+  "test/system/test_directory.py::test_F3_lookup": {
+    "outcome": "passed",
+    "duration_sec": 0.6952076911693439,
+    "id": "F3",
+    "feature": "Lookup"
+  },
+  "test/system/test_game_flow.py::test_F9_next_and_final": {
+    "outcome": "passed",
+    "duration_sec": 2.4831406659213826,
+    "id": "F9",
+    "feature": "Next and final"
+  },
+  "test/system/test_game_flow.py::test_F10B_persistence": {
+    "outcome": "passed",
+    "duration_sec": 0.12288864399306476,
+    "id": "F10-B",
+    "feature": "Persistence"
+  },
+  "test/system/test_gameplay.py::test_F4_host_claim_and_lobby": {
+    "outcome": "passed",
+    "duration_sec": 8.307749302010052,
+    "id": "F4",
+    "feature": "Host claim and lobby"
+  },
+  "test/system/test_gameplay.py::test_F5_join": {
+    "outcome": "passed",
+    "duration_sec": 4.973195479018614,
+    "id": "F5",
+    "feature": "Join"
+  },
+  "test/system/test_gameplay.py::test_F6B_start": {
+    "outcome": "passed",
+    "duration_sec": 0.4684865720337257,
+    "id": "F6-B",
+    "feature": "Start"
+  },
+  "test/system/test_gameplay.py::test_F7_answer": {
+    "outcome": "passed",
+    "duration_sec": 4.601295021013357,
+    "id": "F7",
+    "feature": "Answer"
+  },
+  "test/system/test_gameplay.py::test_F8_question_close_and_scoring": {
+    "outcome": "failed",
+    "duration_sec": 2.3040240519912913,
+    "message": "'points']}, expected {expected_points[n]}\"\n                    assert r[\"score\"] == scores[n], f\"Q{q + 1} {n}: score {r['score']} != {scores[n]}\"\n                    assert r[\"rank\"] == ranks[n], f\"Q{q + 1} {n}: rank {r['rank']} != {ranks[n]}\"\n                    assert r[\"player_count\"] == len(names)\n>                   assert [dict(e) for e in r[\"top5\"]] == board[:5], f\"Q{q + 1}: top5 {r['top5']}\"\nE                   AssertionError: Q1: top5 [{'rank': 1, 'username': 'p1_fast', 'score': 985}, {'rank': 2, 'username': 'p2_tie', 'score': 963}, {'rank': 2, 'username': 'p3_tie', 'score': 963}, {'rank': 4, 'username': 'p4_slow', 'score': 0}]\nE                   assert [{'rank': 1, ..., 'score': 0}] == [{'rank': 1, ..., 'score': 0}]\nE                     \nE                     At index 1 diff: \u001b[0m{\u001b[33m'\u001b[39;49;00m\u001b[33mrank\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[94m2\u001b[39;49;00m, \u001b[33m'\u001b[39;49;00m\u001b[33musername\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[33m'\u001b[39;49;00m\u001b[33mp2_tie\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m, \u001b[33m'\u001b[39;49;00m\u001b[33mscore\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[94m963\u001b[39;49;00m}\u001b[90m\u001b[39;49;00m != \u001b[0m{\u001b[33m'\u001b[39;49;00m\u001b[33mrank\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[94m2\u001b[39;49;00m, \u001b[33m'\u001b[39;49;00m\u001b[33musername\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[33m'\u001b[39;49;00m\u001b[33mp2_tie\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m, \u001b[33m'\u001b[39;49;00m\u001b[33mscore\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m: \u001b[94m962\u001b...\nE                     \nE                     ...Full output truncated, use '-vv' to show\n\ntest/system/test_gameplay.py:252: AssertionError",
+    "id": "F8",
+    "feature": "Question close and scoring"
+  },
+  "test/system/test_gameplay.py::test_F11_rejoin": {
+    "outcome": "passed",
+    "duration_sec": 1.2341542860958725,
+    "id": "F11",
+    "feature": "Rejoin"
+  },
+  "test/system/test_gameplay.py::test_F12_host_end": {
+    "outcome": "passed",
+    "duration_sec": 0.5952274451265112,
+    "id": "F12",
+    "feature": "Host end"
+  },
+  "test/system/test_health.py::test_F13B_health_endpoint": {
+    "outcome": "passed",
+    "duration_sec": 2.7806213999865577,
+    "id": "F13-B",
+    "feature": "Health endpoint"
+  },
+  "test/system/test_interop.py::test_F15_client_interop": {
+    "outcome": "failed",
+    "duration_sec": 47.64064610807691,
+    "message": "stack = Stack(name='aws', base_url='https://6281t3t6t4.execute-api.us-east-1.amazonaws.com', quiz_id='cs6650-week1', expected_capacity=None, directory=<harness.Directory object at 0x77e309433bd0>), rec = <recording.BoundRecorder object at 0x77e30948a190>\n\n    @pytest.mark.feature(\"F15\", \"Client interop\")\n    def test_F15_client_interop(stack, rec):\n        backend = BackendRouter(stack.locality, base_url=stack.base_url)\n        events = []\n    \n        def on_event(who, message):\n            events.append({\"t\": time.monotonic(), \"who\": who, \"type\": message[\"type\"]})\n    \n        started = time.monotonic()\n        outcome = asyncio.run(run_simulation(backend, stack.quiz_id, BOTS, max_players=20,\n                                             lobby_wait_sec=1.0, results_pause_sec=0.5, on_event=on_event))\n        duration = time.monotonic() - started\n        rec.metric(\"game_duration_sec\", duration, \"s\", players=BOTS)\n    \n        host = outcome[\"host\"]\n        assert not isinstance(host, BaseException), f\"host failed: {host!r}\"\n        assert host[\"reason\"] == \"COMPLETED\", f\"host final reason {host['reason']}\"\n>       assert host[\"player_count\"] == BOTS\nE       assert 4 == 5\n\ntest/system/test_interop.py:31: AssertionError",
+    "id": "F15",
+    "feature": "Client interop"
+  },
+  "test/system/test_scaling.py::test_S9_gradual_scale_out": {
+    "outcome": "passed",
+    "duration_sec": 917.8169548149453,
+    "id": "S9",
+    "feature": "Simple scaling test"
+  },
+  "test/system/test_scaling.py::test_S9_burst_of_large_games": {
+    "outcome": "passed",
+    "duration_sec": 861.30628462194,
+    "id": "S9",
+    "feature": "Simple scaling test"
+  },
+  "test/system/test_scaling.py::test_S9_max_capacity_games": {
+    "outcome": "passed",
+    "duration_sec": 729.6194463759894,
+    "id": "S9",
+    "feature": "Simple scaling test"
+  }
+}

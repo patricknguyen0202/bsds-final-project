@@ -5,6 +5,7 @@ same server on a real port, so the WebSocket path can be tested on localhost.
 """
 import asyncio
 import logging
+import math
 import re
 import secrets
 import time
@@ -350,7 +351,9 @@ class FakeGameServer:
             answered += 1
             distribution[choice] += 1
             if choice == question.correct_index:
-                player.points = min(1000, max(0, round(1000 * (1 - response_ms / (2 * limit_ms)))))
+                # Halves round up, like the real server's Go math.Round (Python's round() rounds
+                # 962.5 down to 962, to the nearest even number).
+                player.points = min(1000, max(0, math.floor(1000 * (1 - response_ms / (2 * limit_ms)) + 0.5)))
             player.score += player.points
 
         board = self._leaderboard(game)

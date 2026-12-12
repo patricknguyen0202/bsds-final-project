@@ -16,7 +16,8 @@
 #   -h, --help         show this help
 #
 # Environment: AWS_REGION (default us-east-1), INSTANCE_TYPE, CAPACITY, MAX_CONNS
-# (override the game-servers defaults t3.large / 32000 / 33000).
+# (override the game-servers defaults t3.large / 32000 / 33000), FLEET_SETTINGS (Fleet Manager
+# settings as a Terraform map, e.g. '{empty_before_drain_sec=120}' for quicker scale-in demos).
 #
 # Safe to run again: Terraform only changes what differs. Tear down with
 # server/scripts/aws_destroy.sh at the end of every Learner Lab session.
@@ -31,7 +32,7 @@ export TF_VAR_aws_region="$AWS_REGION"
 yes=0 tag="" image="" wait_for_server=1
 instance_type="${INSTANCE_TYPE:-}" capacity="${CAPACITY:-}" max_conns="${MAX_CONNS:-}"
 
-usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; }
 say() { printf '\n==> %s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -68,6 +69,7 @@ Deploying the quiz backend
   image          ${image:-build and push quiz-server:$tag}
   instance type  ${instance_type:-t3.large (module default)}
   capacity       ${capacity:-32000 (module default)} slots, max_conns ${max_conns:-33000 (module default)}
+  fleet settings ${FLEET_SETTINGS:-module defaults}
 EOF
 if [[ $yes -eq 0 ]]; then
   read -r -p "Continue? [y/N] " answer
@@ -115,6 +117,7 @@ say "4/5 Fleet Manager (infra/fleet-manager)"
 "$scripts/build_fleetmanager.sh"
 tf_init fleet-manager
 fm_vars=(-var "asg_name=$asg_name")
+[[ -z "${FLEET_SETTINGS:-}" ]] || fm_vars+=(-var "settings=$FLEET_SETTINGS")
 # First apply with the schedule off, so a dry run can show its decisions before it acts.
 if ! tf fleet-manager apply -auto-approve "${fm_vars[@]}" -var enabled=false; then
   if grep -q "UnreservedConcurrentExecution" "$log"; then

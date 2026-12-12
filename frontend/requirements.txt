@@ -9,3 +9,7 @@ websockets==17.4
 
 # Tests (frontend/test)
 pytest==9.2.0
+
+# System test suite (frontend/test/system): charts, and AWS access for the S9 scaling test
+matplotlib==3.11.2
+boto3==1.44.22

@@ -1,0 +1,13 @@
+{
+  "stack": "localhost",
+  "directory_url": "http://localhost:3000",
+  "quiz": "cs6650-week1",
+  "git": "4abbaa8",
+  "started": "2026-12-11T14:32:34",
+  "clock": {
+    "monotonic_rate": 0.9412827757860285,
+    "wall_offset_ms": -298.2964515686035,
+    "span_sec": 10.677149534225464
+  },
+  "finished": "2026-12-11T14:33:22"
+}

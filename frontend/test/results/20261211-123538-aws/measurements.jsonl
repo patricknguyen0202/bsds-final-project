@@ -1,0 +1,126 @@
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 176.9776550354436, "unit": "ms", "labels": {"sample": 0, "status": 201}, "t": 1797010538.5505323}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 600.626501, "unit": "s", "labels": {"sample": 0}, "t": 1797010538.5521634}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 125.09553099516779, "unit": "ms", "labels": {"sample": 1, "status": 201}, "t": 1797010538.6776474}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 601.447529, "unit": "s", "labels": {"sample": 1}, "t": 1797010538.6785278}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 92.92075992561877, "unit": "ms", "labels": {"sample": 2, "status": 201}, "t": 1797010538.7717483}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 601.321239, "unit": "s", "labels": {"sample": 2}, "t": 1797010538.7723067}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 81.42585307359695, "unit": "ms", "labels": {"sample": 3, "status": 201}, "t": 1797010538.853981}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 601.227511, "unit": "s", "labels": {"sample": 3}, "t": 1797010538.8545046}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 83.3679320057854, "unit": "ms", "labels": {"sample": 4, "status": 201}, "t": 1797010538.938118}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 601.145311, "unit": "s", "labels": {"sample": 4}, "t": 1797010538.93857}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 77.7746089734137, "unit": "ms", "labels": {"sample": 5, "status": 201}, "t": 1797010539.0166523}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 601.061182, "unit": "s", "labels": {"sample": 5}, "t": 1797010539.0171018}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 75.60587301850319, "unit": "ms", "labels": {"sample": 6, "status": 201}, "t": 1797010539.0930002}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 600.982695, "unit": "s", "labels": {"sample": 6}, "t": 1797010539.093608}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 108.2508749095723, "unit": "ms", "labels": {"sample": 7, "status": 201}, "t": 1797010539.2021546}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 600.906161, "unit": "s", "labels": {"sample": 7}, "t": 1797010539.2025871}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 94.26510392222553, "unit": "ms", "labels": {"sample": 8, "status": 201}, "t": 1797010539.297121}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 600.797194, "unit": "s", "labels": {"sample": 8}, "t": 1797010539.297565}
+{"test": "F2-B", "kind": "metric", "name": "create_latency_ms", "value": 88.58630200847983, "unit": "ms", "labels": {"sample": 9, "status": 201}, "t": 1797010539.386389}
+{"test": "F2-B", "kind": "metric", "name": "claim_by_ahead_sec", "value": 600.702287, "unit": "s", "labels": {"sample": 9}, "t": 1797010539.3867981}
+{"test": "F2-B", "kind": "metric", "name": "error_case_status", "value": 400, "unit": "", "labels": {"case": "maxPlayers 0", "expected": 400}, "t": 1797010539.4478843}
+{"test": "F2-B", "kind": "metric", "name": "error_case_status", "value": 400, "unit": "", "labels": {"case": "maxPlayers 30001", "expected": 400}, "t": 1797010539.500575}
+{"test": "F2-B", "kind": "metric", "name": "error_case_status", "value": 400, "unit": "", "labels": {"case": "missing quizId", "expected": 400}, "t": 1797010539.5624664}
+{"test": "F2-B", "kind": "metric", "name": "error_case_status", "value": 404, "unit": "", "labels": {"case": "unknown quiz", "expected": 404}, "t": 1797010539.6219559}
+{"test": "F3", "kind": "metric", "name": "lookup_latency_ms", "value": 56.75960599910468, "unit": "ms", "labels": {"phase": "CREATED"}, "t": 1797010541.4173932}
+{"test": "F3", "kind": "metric", "name": "status_visible_after_ms", "value": 57.90433392394334, "unit": "ms", "labels": {"phase": "CREATED"}, "t": 1797010541.4178216}
+{"test": "F3", "kind": "metric", "name": "lookup_latency_ms", "value": 54.20732393395156, "unit": "ms", "labels": {"phase": "LOBBY"}, "t": 1797010541.5691905}
+{"test": "F3", "kind": "metric", "name": "status_visible_after_ms", "value": 55.153290973976254, "unit": "ms", "labels": {"phase": "LOBBY"}, "t": 1797010541.5696423}
+{"test": "F3", "kind": "metric", "name": "lookup_latency_ms", "value": 62.900934019126, "unit": "ms", "labels": {"phase": "PLAYING"}, "t": 1797010541.7652042}
+{"test": "F3", "kind": "metric", "name": "status_visible_after_ms", "value": 64.14480705279857, "unit": "ms", "labels": {"phase": "PLAYING"}, "t": 1797010541.7655957}
+{"test": "F3", "kind": "metric", "name": "lookup_latency_ms", "value": 56.70332594309002, "unit": "ms", "labels": {"phase": "unknown PIN"}, "t": 1797010541.8772223}
+{"test": "setup", "kind": "value", "name": "answer_key", "value": {"correct": [1, 2, 0], "time_limit_ms": [20000, 20000, 20000], "question_count": 3}, "t": 1797010542.522404}
+{"test": "setup", "kind": "metric", "name": "answer_key_game_sec", "value": 0.5834090400021523, "unit": "s", "labels": {}, "t": 1797010542.5228033}
+{"test": "F9", "kind": "metric", "name": "next_to_host_question_ms", "value": 28.352553956210613, "unit": "ms", "labels": {"q": 1}, "t": 1797010544.4186513}
+{"test": "F9", "kind": "metric", "name": "next_to_question_ms", "value": 27.971728006377816, "unit": "ms", "labels": {"q": 1, "player": "flow_a"}, "t": 1797010544.419037}
+{"test": "F9", "kind": "metric", "name": "next_to_question_ms", "value": 28.082786942832172, "unit": "ms", "labels": {"q": 1, "player": "flow_b"}, "t": 1797010544.419379}
+{"test": "F9", "kind": "metric", "name": "next_to_question_ms", "value": 28.162328992038965, "unit": "ms", "labels": {"q": 1, "player": "flow_c"}, "t": 1797010544.4195435}
+{"test": "F9", "kind": "metric", "name": "next_to_host_question_ms", "value": 27.21092209685594, "unit": "ms", "labels": {"q": 2}, "t": 1797010544.4196975}
+{"test": "F9", "kind": "metric", "name": "next_to_question_ms", "value": 27.02069701626897, "unit": "ms", "labels": {"q": 2, "player": "flow_a"}, "t": 1797010544.4200008}
+{"test": "F9", "kind": "metric", "name": "next_to_question_ms", "value": 27.2935590473935, "unit": "ms", "labels": {"q": 2, "player": "flow_b"}, "t": 1797010544.4202316}
+{"test": "F9", "kind": "metric", "name": "next_to_question_ms", "value": 27.117592049762607, "unit": "ms", "labels": {"q": 2, "player": "flow_c"}, "t": 1797010544.4204147}
+{"test": "F9", "kind": "metric", "name": "next_to_final_ms", "value": 27.393548982217908, "unit": "ms", "labels": {}, "t": 1797010544.420552}
+{"test": "F9", "kind": "value", "name": "close_codes", "value": {"host": 1000, "flow_a": 1000, "flow_b": 1000, "flow_c": 1000}, "t": 1797010544.4207036}
+{"test": "F10-B", "kind": "metric", "name": "results_available_after_final_ms", "value": 77.22644601017237, "unit": "ms", "labels": {}, "t": 1797010544.4893348}
+{"test": "F10-B", "kind": "metric", "name": "results_request_ms", "value": 63.85562301147729, "unit": "ms", "labels": {}, "t": 1797010544.4897223}
+{"test": "F10-B", "kind": "value", "name": "final_vs_saved", "value": {"final": [{"rank": 1, "username": "flow_a", "score": 2970}, {"rank": 2, "username": "flow_b", "score": 994}, {"rank": 3, "username": "flow_c", "score": 0}], "saved": [{"rank": 1, "username": "flow_a", "score": 2970}, {"rank": 2, "username": "flow_b", "score": 994}, {"rank": 3, "username": "flow_c", "score": 0}]}, "t": 1797010544.490055}
+{"test": "F10-B", "kind": "metric", "name": "lookup_ended_ms", "value": 54.82686997856945, "unit": "ms", "labels": {}, "t": 1797010544.5451958}
+{"test": "F4", "kind": "metric", "name": "claim_latency_ms", "value": 33.36228593252599, "unit": "ms", "labels": {}, "t": 1797010544.7698321}
+{"test": "F4", "kind": "series", "name": "lobby_messages", "points": [{"t": 0.9376765820197761, "player_count": 0, "connected_count": 0}, {"t": 1.8774786579888314, "player_count": 1, "connected_count": 1}, {"t": 2.817603569943458, "player_count": 2, "connected_count": 2}, {"t": 3.756827368051745, "player_count": 2, "connected_count": 2}, {"t": 4.697442658944055, "player_count": 3, "connected_count": 3}, {"t": 5.648097399971448, "player_count": 3, "connected_count": 2}, {"t": 6.578044765046798, "player_count": 3, "connected_count": 2}, {"t": 7.518648296943866, "player_count": 3, "connected_count": 2}], "t": 1797010554.860655}
+{"test": "F4", "kind": "series", "name": "lobby_events", "points": [{"t": 1.2806112810503691, "label": "lobby_a joins"}, {"t": 2.5577936470508575, "label": "lobby_b joins"}, {"t": 3.85168156796135, "label": "lobby_c joins"}, {"t": 5.081749256001785, "label": "lobby_c disconnects"}], "t": 1797010554.8611767}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.9398020759690553, "unit": "s", "labels": {}, "t": 1797010554.8614268}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.9401249119546264, "unit": "s", "labels": {}, "t": 1797010554.8615835}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.9392237981082872, "unit": "s", "labels": {}, "t": 1797010554.8618324}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.9406152908923104, "unit": "s", "labels": {}, "t": 1797010554.8619838}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.9506547410273924, "unit": "s", "labels": {}, "t": 1797010554.862183}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.9299473650753498, "unit": "s", "labels": {}, "t": 1797010554.8623092}
+{"test": "F4", "kind": "metric", "name": "lobby_interval_sec", "value": 0.940603531897068, "unit": "s", "labels": {}, "t": 1797010554.8624282}
+{"test": "F4", "kind": "metric", "name": "lobby_reflect_ms", "value": 596.8673769384623, "unit": "ms", "labels": {"event": "lobby_a joins"}, "t": 1797010554.8627217}
+{"test": "F4", "kind": "metric", "name": "lobby_reflect_ms", "value": 259.8099228926003, "unit": "ms", "labels": {"event": "lobby_b joins"}, "t": 1797010554.8629746}
+{"test": "F4", "kind": "metric", "name": "lobby_reflect_ms", "value": 845.7610909827054, "unit": "ms", "labels": {"event": "lobby_c joins"}, "t": 1797010554.8631449}
+{"test": "F4", "kind": "metric", "name": "lobby_reflect_ms", "value": 566.3481439696625, "unit": "ms", "labels": {"event": "lobby_c disconnects"}, "t": 1797010554.8632896}
+{"test": "F5", "kind": "metric", "name": "join_latency_ms", "value": 85.92013700399548, "unit": "ms", "labels": {"player": "joiner_1"}, "t": 1797010556.025784}
+{"test": "F5", "kind": "metric", "name": "lobby_count_latency_ms", "value": 858.2233749330044, "unit": "ms", "labels": {"player": "joiner_1"}, "t": 1797010556.0263765}
+{"test": "F5", "kind": "metric", "name": "join_latency_ms", "value": 75.75678010471165, "unit": "ms", "labels": {"player": "joiner_2"}, "t": 1797010556.9640222}
+{"test": "F5", "kind": "metric", "name": "lobby_count_latency_ms", "value": 861.5206719841808, "unit": "ms", "labels": {"player": "joiner_2"}, "t": 1797010556.9645722}
+{"test": "F5", "kind": "metric", "name": "join_latency_ms", "value": 87.11942506488413, "unit": "ms", "labels": {"player": "joiner_3"}, "t": 1797010557.8967776}
+{"test": "F5", "kind": "metric", "name": "lobby_count_latency_ms", "value": 844.6420129621401, "unit": "ms", "labels": {"player": "joiner_3"}, "t": 1797010557.8973184}
+{"test": "F5", "kind": "metric", "name": "join_latency_ms", "value": 80.45307407155633, "unit": "ms", "labels": {"player": "joiner_4"}, "t": 1797010558.8318129}
+{"test": "F5", "kind": "metric", "name": "lobby_count_latency_ms", "value": 853.6724440054968, "unit": "ms", "labels": {"player": "joiner_4"}, "t": 1797010558.832258}
+{"test": "F5", "kind": "metric", "name": "join_latency_ms", "value": 83.96084990818053, "unit": "ms", "labels": {"player": "joiner_5"}, "t": 1797010559.763716}
+{"test": "F5", "kind": "metric", "name": "lobby_count_latency_ms", "value": 847.058151033707, "unit": "ms", "labels": {"player": "joiner_5"}, "t": 1797010559.7642307}
+{"test": "F6-B", "kind": "metric", "name": "start_to_host_question_ms", "value": 25.683947023935616, "unit": "ms", "labels": {}, "t": 1797010560.3045805}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -641.2236328125, "unit": "ms", "labels": {"player": "starter_01"}, "t": 1797010560.305079}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 25.865964009426534, "unit": "ms", "labels": {"player": "starter_01"}, "t": 1797010560.3052971}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -640.372314453125, "unit": "ms", "labels": {"player": "starter_02"}, "t": 1797010560.3054726}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 26.716809021309018, "unit": "ms", "labels": {"player": "starter_02"}, "t": 1797010560.3056245}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -640.474609375, "unit": "ms", "labels": {"player": "starter_03"}, "t": 1797010560.3059719}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 26.613531983457506, "unit": "ms", "labels": {"player": "starter_03"}, "t": 1797010560.3062787}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -641.128173828125, "unit": "ms", "labels": {"player": "starter_04"}, "t": 1797010560.3064525}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 25.961123988963664, "unit": "ms", "labels": {"player": "starter_04"}, "t": 1797010560.306589}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -640.16357421875, "unit": "ms", "labels": {"player": "starter_05"}, "t": 1797010560.3067932}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 26.925881975330412, "unit": "ms", "labels": {"player": "starter_05"}, "t": 1797010560.3069656}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -640.22998046875, "unit": "ms", "labels": {"player": "starter_06"}, "t": 1797010560.3071141}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 26.859362958930433, "unit": "ms", "labels": {"player": "starter_06"}, "t": 1797010560.3072495}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -640.298095703125, "unit": "ms", "labels": {"player": "starter_07"}, "t": 1797010560.307384}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 26.791258016601205, "unit": "ms", "labels": {"player": "starter_07"}, "t": 1797010560.307511}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -640.09765625, "unit": "ms", "labels": {"player": "starter_08"}, "t": 1797010560.3077395}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 26.99156093876809, "unit": "ms", "labels": {"player": "starter_08"}, "t": 1797010560.3079205}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -641.300537109375, "unit": "ms", "labels": {"player": "starter_09"}, "t": 1797010560.3080668}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 25.78871592413634, "unit": "ms", "labels": {"player": "starter_09"}, "t": 1797010560.3081963}
+{"test": "F6-B", "kind": "metric", "name": "question_delivery_ms", "value": -642.74658203125, "unit": "ms", "labels": {"player": "starter_10"}, "t": 1797010560.3083274}
+{"test": "F6-B", "kind": "metric", "name": "start_to_question_ms", "value": 24.341813987120986, "unit": "ms", "labels": {"player": "starter_10"}, "t": 1797010560.3084524}
+{"test": "F6-B", "kind": "metric", "name": "broadcast_spread_ms", "value": 2.649746951647103, "unit": "ms", "labels": {"players": 10}, "t": 1797010560.3086665}
+{"test": "F7", "kind": "metric", "name": "answer_ack_ms", "value": 29.070534044876695, "unit": "ms", "labels": {"player": "answerer_1"}, "t": 1797010561.5238545}
+{"test": "F7", "kind": "metric", "name": "answer_ack_ms", "value": 26.500366046093404, "unit": "ms", "labels": {"player": "answerer_2"}, "t": 1797010562.3516304}
+{"test": "F7", "kind": "metric", "name": "answer_ack_ms", "value": 26.085952995344996, "unit": "ms", "labels": {"player": "answerer_3"}, "t": 1797010563.1798034}
+{"test": "F7", "kind": "metric", "name": "answer_ack_ms", "value": 29.32970493566245, "unit": "ms", "labels": {"player": "answerer_4"}, "t": 1797010564.0112062}
+{"test": "F7", "kind": "metric", "name": "answer_ack_ms", "value": 30.2780419588089, "unit": "ms", "labels": {"player": "answerer_5"}, "t": 1797010564.843422}
+{"test": "F7", "kind": "series", "name": "progress", "points": [{"t": 0.8306925420183688, "answered": 1, "connected": 5}, {"t": 1.6593959529418498, "answered": 2, "connected": 5}, {"t": 2.488205253961496, "answered": 3, "connected": 5}, {"t": 3.3180470450315624, "answered": 4, "connected": 5}, {"t": 4.148823271039873, "answered": 5, "connected": 5}], "t": 1797010564.9120312}
+{"test": "F11", "kind": "metric", "name": "rejoin_latency_ms", "value": 89.6494030021131, "unit": "ms", "labels": {"case": "mid-question, not answered"}, "t": 1797010568.4873252}
+{"test": "F11", "kind": "metric", "name": "rejoin_latency_ms", "value": 96.55154403299093, "unit": "ms", "labels": {"case": "mid-question, answered"}, "t": 1797010568.613667}
+{"test": "F11", "kind": "metric", "name": "rejoin_latency_ms", "value": 82.80416298657656, "unit": "ms", "labels": {"case": "results phase"}, "t": 1797010568.747855}
+{"test": "F12", "kind": "metric", "name": "end_to_final_ms", "value": 27.435719966888428, "unit": "ms", "labels": {}, "t": 1797010569.4022682}
+{"test": "F12", "kind": "metric", "name": "results_saved_after_ms", "value": 126.45960401277989, "unit": "ms", "labels": {}, "t": 1797010569.469599}
+{"test": "F12", "kind": "value", "name": "final_vs_saved", "value": {"final": [{"rank": 1, "username": "ender_2", "score": 999}, {"rank": 2, "username": "ender_1", "score": 0}], "saved": [{"rank": 1, "username": "ender_2", "score": 999}, {"rank": 2, "username": "ender_1", "score": 0}]}, "t": 1797010569.470456}
+{"test": "F13-B", "kind": "series", "name": "health_steps", "points": [{"step": "start", "reserved": 0, "activeGames": 0, "connections": 0, "capacity": 32000, "status": "ok"}, {"step": "host claims", "reserved": 40, "activeGames": 1, "connections": 1, "capacity": 32000, "status": "ok"}, {"step": "3 players join", "reserved": 40, "activeGames": 1, "connections": 4, "capacity": 32000, "status": "ok"}, {"step": "host starts", "reserved": 3, "activeGames": 1, "connections": 4, "capacity": 32000, "status": "ok"}, {"step": "host ends", "reserved": 0, "activeGames": 0, "connections": 0, "capacity": 32000, "status": "ok"}], "t": 1797010570.2240584}
+{"test": "F13-B", "kind": "value", "name": "capacity", "value": {"reported": 32000, "expected": 32000}, "t": 1797010572.3078685}
+{"test": "F15", "kind": "metric", "name": "game_duration_sec", "value": 47.634989533922635, "unit": "s", "labels": {"players": 5}, "t": 1797010624.0458052}
+{"test": "S9", "kind": "value", "name": "fleet_config", "value": {"asg_name": "quiz-game-servers", "fm_name": "quiz-fleet-manager", "settings": {"MAX_SERVERS": "0", "CLAIM_TIMEOUT_SEC": "600", "SERVERS_TABLE": "Servers", "EMPTY_BEFORE_DRAIN_SEC": "600", "GAMES_TABLE": "Games", "GAMES_BY_SERVER_INDEX": "ServerIdIndex", "ASG_NAME": "quiz-game-servers", "HEARTBEAT_DEAD_SEC": "30", "SCALE_IN_PER_RUN": "1", "GAMES_BY_STATUS_INDEX": "StatusCreatedAtIndex", "SPARE_SERVERS": "1", "DRY_RUN": "false", "BOOT_TIMEOUT_SEC": "600", "TERMINAL_TTL_SEC": "604800"}, "capacity": 32000, "spare": 1, "empty_before_drain": 600, "players": 3, "max_bots": 300, "hold": 60, "retry": 10, "max_delay": 420, "selected": ["burst", "gradual", "max"]}, "t": 1797010654.5873098}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.20423460006713867, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-1", "waited": false}, "t": 1797011602.522357}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.17257308959960938, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-2", "waited": false}, "t": 1797011602.5226731}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.21496295928955078, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-3", "waited": false}, "t": 1797011602.522856}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.17094802856445312, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-4", "waited": false}, "t": 1797011602.5230381}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.24871325492858887, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-5", "waited": false}, "t": 1797011602.5232134}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.1892542839050293, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-6", "waited": false}, "t": 1797011602.5235913}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.1984724998474121, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-7", "waited": false}, "t": 1797011602.5237486}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.2214336395263672, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-8", "waited": false}, "t": 1797011602.5239222}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 20.469168424606323, "unit": "s", "labels": {"scenario": "gradual", "game": "gradual-9", "waited": true}, "t": 1797011602.52425}
+{"test": "S9", "kind": "value", "name": "summary_gradual", "value": {"games": 9, "games_failed": 0, "peak_active_servers": 4, "peak_desired": 4, "baseline_desired": 2, "scale_out_sec": 298.57544708251953, "scale_in_sec": 730.0330126285553, "max_host_delay_sec": 20.469168424606323, "hosts_that_waited": 1}, "t": 1797011602.5244427}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 101.29562211036682, "unit": "s", "labels": {"scenario": "burst", "game": "burst-1", "waited": true}, "t": 1797012523.341519}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 1.1460556983947754, "unit": "s", "labels": {"scenario": "burst", "game": "burst-2", "waited": false}, "t": 1797012523.3419774}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 1.7667086124420166, "unit": "s", "labels": {"scenario": "burst", "game": "burst-3", "waited": false}, "t": 1797012523.3421996}
+{"test": "S9", "kind": "value", "name": "summary_burst", "value": {"games": 3, "games_failed": 0, "peak_active_servers": 4, "peak_desired": 4, "baseline_desired": 2, "scale_out_sec": 229.58128237724304, "scale_in_sec": 752.8400821685791, "max_host_delay_sec": 101.29562211036682, "hosts_that_waited": 1}, "t": 1797012523.3423638}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 1.1579992771148682, "unit": "s", "labels": {"scenario": "max", "game": "max-1", "waited": false}, "t": 1797013302.4529927}
+{"test": "S9", "kind": "metric", "name": "host_delay_sec", "value": 0.2680952548980713, "unit": "s", "labels": {"scenario": "max", "game": "max-2", "waited": false}, "t": 1797013302.4533744}
+{"test": "S9", "kind": "value", "name": "summary_max", "value": {"games": 2, "games_failed": 0, "peak_active_servers": 3, "peak_desired": 3, "baseline_desired": 2, "scale_out_sec": 130.9352207183838, "scale_in_sec": 688.9425525665283, "max_host_delay_sec": 1.1579992771148682, "hosts_that_waited": 0}, "t": 1797013302.4535716}

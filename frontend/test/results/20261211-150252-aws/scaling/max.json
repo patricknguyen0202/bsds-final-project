@@ -1,0 +1,3979 @@
+{
+ "scenario": "max",
+ "capacity": 32000,
+ "fleet_manager_settings": {
+  "MAX_SERVERS": "0",
+  "CLAIM_TIMEOUT_SEC": "600",
+  "SERVERS_TABLE": "Servers",
+  "EMPTY_BEFORE_DRAIN_SEC": "120",
+  "GAMES_TABLE": "Games",
+  "GAMES_BY_SERVER_INDEX": "ServerIdIndex",
+  "ASG_NAME": "quiz-game-servers",
+  "HEARTBEAT_DEAD_SEC": "30",
+  "SCALE_IN_PER_RUN": "1",
+  "GAMES_BY_STATUS_INDEX": "StatusCreatedAtIndex",
+  "SPARE_SERVERS": "1",
+  "DRY_RUN": "false",
+  "BOOT_TIMEOUT_SEC": "600",
+  "TERMINAL_TTL_SEC": "604800"
+ },
+ "clock_calibration": {
+  "calibrated": true,
+  "rate": 0.9305915060346682,
+  "wall_offset_ms": -2291.4087772369385,
+  "span_sec": 11.286293268203735,
+  "max_rtt_ms": 51.38389195781201,
+  "server": "pool.ntp.org",
+  "at": 1797020936.8762834
+ },
+ "asg_name": "quiz-game-servers",
+ "baseline": {
+  "t": 1797020932.862604,
+  "desired": 1,
+  "min": 1,
+  "max": 6,
+  "in_service": 1,
+  "pending": 0,
+  "terminating": 0,
+  "active": 1,
+  "busy": 0,
+  "empty": 1,
+  "draining": 0,
+  "dead": 0,
+  "reserved_total": 0,
+  "capacity_total": 32000,
+  "connected_total": 0
+ },
+ "phases": {
+  "t_start": 1797020937.6649468,
+  "t_all_placed": 1797021046.547534,
+  "t_finish": 1797021111.0239818,
+  "t_finished": 1797021113.6936853,
+  "t_scaled_in": 1797021361.1226027,
+  "t_end": 1797021361.122605
+ },
+ "servers_needed": 2,
+ "games": [
+  {
+   "label": "max-1",
+   "max_players": 30000,
+   "players": 300,
+   "offset_sec": 0,
+   "t_request": 1797020937.6653488,
+   "attempts": 1,
+   "no_capacity_responses": 0,
+   "t_created": 1797020937.9106767,
+   "pin": "499961",
+   "ws_url": "ws://54.198.51.129:8080/ws",
+   "server": "i-044d747f40929d9f9",
+   "t_claimed": 1797020938.044306,
+   "t_players_joined": 1797020942.4085884,
+   "create_wait_sec": 0.24532794952392578,
+   "host_delay_sec": 0.37895727157592773,
+   "t_finish_start": 1797021111.0241807,
+   "final_reason": "HOST_ENDED",
+   "t_final": 1797021113.5579326
+  },
+  {
+   "label": "max-2",
+   "max_players": 30000,
+   "players": 3,
+   "offset_sec": 20,
+   "t_request": 1797020959.1583972,
+   "attempts": 9,
+   "no_capacity_responses": 8,
+   "t_created": 1797021046.3001318,
+   "pin": "605839",
+   "ws_url": "ws://98.81.132.155:8080/ws",
+   "server": "i-07d353bedafb38d36",
+   "t_claimed": 1797021046.4385927,
+   "t_players_joined": 1797021046.5474122,
+   "create_wait_sec": 87.14173460006714,
+   "host_delay_sec": 87.28019547462463,
+   "t_finish_start": 1797021111.0245185,
+   "final_reason": "HOST_ENDED",
+   "t_final": 1797021112.276182
+  }
+ ],
+ "timeline": [
+  {
+   "t": 1797020883.009618,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020884
+    },
+    {
+     "serverId": "i-08de80dfdc5a235b8",
+     "status": "ACTIVE",
+     "address": "ws://98.93.58.204:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020881
+    }
+   ]
+  },
+  {
+   "t": 1797020888.5690536,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020884
+    },
+    {
+     "serverId": "i-08de80dfdc5a235b8",
+     "status": "ACTIVE",
+     "address": "ws://98.93.58.204:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020891
+    }
+   ]
+  },
+  {
+   "t": 1797020894.0589979,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020894
+    }
+   ]
+  },
+  {
+   "t": 1797020899.5661385,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020894
+    }
+   ]
+  },
+  {
+   "t": 1797020905.047239,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020904
+    }
+   ]
+  },
+  {
+   "t": 1797020910.5894477,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020904
+    }
+   ]
+  },
+  {
+   "t": 1797020916.0599394,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020914
+    }
+   ]
+  },
+  {
+   "t": 1797020921.8553932,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020924
+    }
+   ]
+  },
+  {
+   "t": 1797020927.3421671,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020924
+    }
+   ]
+  },
+  {
+   "t": 1797020932.862604,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020934
+    }
+   ]
+  },
+  {
+   "t": 1797020942.1271148,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797020934
+    }
+   ]
+  },
+  {
+   "t": 1797020947.6432798,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 1,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020944
+    }
+   ]
+  },
+  {
+   "t": 1797020953.1787436,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020944
+    }
+   ]
+  },
+  {
+   "t": 1797020958.7525778,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020954
+    }
+   ]
+  },
+  {
+   "t": 1797020964.2453415,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020954
+    }
+   ]
+  },
+  {
+   "t": 1797020969.7956872,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020964
+    }
+   ]
+  },
+  {
+   "t": 1797020975.3146832,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020974
+    }
+   ]
+  },
+  {
+   "t": 1797020980.8231342,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020974
+    }
+   ]
+  },
+  {
+   "t": 1797020986.364992,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020984
+    }
+   ]
+  },
+  {
+   "t": 1797020991.8757381,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020984
+    }
+   ]
+  },
+  {
+   "t": 1797020997.398777,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020994
+    }
+   ]
+  },
+  {
+   "t": 1797021002.8975675,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797020994
+    }
+   ]
+  },
+  {
+   "t": 1797021008.806217,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021004
+    }
+   ]
+  },
+  {
+   "t": 1797021014.33773,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021004
+    }
+   ]
+  },
+  {
+   "t": 1797021019.8449202,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021014
+    }
+   ]
+  },
+  {
+   "t": 1797021025.3801217,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021024
+    }
+   ]
+  },
+  {
+   "t": 1797021030.8941267,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021024
+    }
+   ]
+  },
+  {
+   "t": 1797021036.4121902,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 1,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 32000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021034
+    }
+   ]
+  },
+  {
+   "t": 1797021041.8958857,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 1,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 30000,
+   "capacity_total": 64000,
+   "connected_total": 301,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021034
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021037
+    }
+   ]
+  },
+  {
+   "t": 1797021047.432563,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021044
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021047
+    }
+   ]
+  },
+  {
+   "t": 1797021052.96554,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021044
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021047
+    }
+   ]
+  },
+  {
+   "t": 1797021058.4835691,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021054
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021057
+    }
+   ]
+  },
+  {
+   "t": 1797021063.982062,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021054
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021057
+    }
+   ]
+  },
+  {
+   "t": 1797021069.4952135,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021064
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021067
+    }
+   ]
+  },
+  {
+   "t": 1797021075.0254822,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021074
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021067
+    }
+   ]
+  },
+  {
+   "t": 1797021080.5486808,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021074
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021077
+    }
+   ]
+  },
+  {
+   "t": 1797021086.0797596,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021084
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021077
+    }
+   ]
+  },
+  {
+   "t": 1797021091.904893,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021084
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021087
+    }
+   ]
+  },
+  {
+   "t": 1797021097.4417584,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021094
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021097
+    }
+   ]
+  },
+  {
+   "t": 1797021102.9999743,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021094
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021097
+    }
+   ]
+  },
+  {
+   "t": 1797021108.5796406,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 2,
+   "empty": 0,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 60000,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021104
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 30000,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021107
+    }
+   ]
+  },
+  {
+   "t": 1797021114.0761003,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 305,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 301,
+     "heartbeatAt": 1797021104
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 4,
+     "heartbeatAt": 1797021107
+    }
+   ]
+  },
+  {
+   "t": 1797021119.5889292,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021114
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021117
+    }
+   ]
+  },
+  {
+   "t": 1797021125.108331,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021124
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021117
+    }
+   ]
+  },
+  {
+   "t": 1797021130.6178422,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021124
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021127
+    }
+   ]
+  },
+  {
+   "t": 1797021136.1143794,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021134
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021127
+    }
+   ]
+  },
+  {
+   "t": 1797021141.6412196,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021134
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021137
+    }
+   ]
+  },
+  {
+   "t": 1797021147.1757963,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021144
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021147
+    }
+   ]
+  },
+  {
+   "t": 1797021152.6891496,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021144
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021152
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021147
+    }
+   ]
+  },
+  {
+   "t": 1797021158.1930735,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021154
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021152
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021157
+    }
+   ]
+  },
+  {
+   "t": 1797021163.7231405,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021154
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021162
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021157
+    }
+   ]
+  },
+  {
+   "t": 1797021169.2293785,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021164
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021162
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021167
+    }
+   ]
+  },
+  {
+   "t": 1797021175.1475127,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021174
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021172
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021167
+    }
+   ]
+  },
+  {
+   "t": 1797021180.678164,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021174
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021172
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021177
+    }
+   ]
+  },
+  {
+   "t": 1797021186.16663,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021184
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021182
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021177
+    }
+   ]
+  },
+  {
+   "t": 1797021191.6772711,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021184
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021192
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021187
+    }
+   ]
+  },
+  {
+   "t": 1797021197.173263,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021194
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021192
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021197
+    }
+   ]
+  },
+  {
+   "t": 1797021202.6797726,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021194
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021202
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021197
+    }
+   ]
+  },
+  {
+   "t": 1797021208.1775367,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021204
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021202
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021207
+    }
+   ]
+  },
+  {
+   "t": 1797021213.7385414,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021204
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021212
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021207
+    }
+   ]
+  },
+  {
+   "t": 1797021219.241051,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021214
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021212
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021217
+    }
+   ]
+  },
+  {
+   "t": 1797021224.787037,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021224
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021222
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021217
+    }
+   ]
+  },
+  {
+   "t": 1797021230.2942278,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021224
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021222
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021227
+    }
+   ]
+  },
+  {
+   "t": 1797021235.818458,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021234
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021232
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021227
+    }
+   ]
+  },
+  {
+   "t": 1797021241.3219144,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021234
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021232
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021237
+    }
+   ]
+  },
+  {
+   "t": 1797021246.8378778,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021244
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021242
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021247
+    }
+   ]
+  },
+  {
+   "t": 1797021252.389801,
+   "desired": 3,
+   "min": 1,
+   "max": 6,
+   "in_service": 3,
+   "pending": 0,
+   "terminating": 0,
+   "active": 3,
+   "busy": 0,
+   "empty": 3,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 96000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-044d747f40929d9f9",
+     "status": "ACTIVE",
+     "address": "ws://54.198.51.129:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021244
+    },
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021252
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021247
+    }
+   ]
+  },
+  {
+   "t": 1797021258.320477,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021252
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021257
+    }
+   ]
+  },
+  {
+   "t": 1797021263.83349,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021262
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021257
+    }
+   ]
+  },
+  {
+   "t": 1797021269.3162053,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021262
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021267
+    }
+   ]
+  },
+  {
+   "t": 1797021274.8107538,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021272
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021267
+    }
+   ]
+  },
+  {
+   "t": 1797021280.3150759,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021272
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021277
+    }
+   ]
+  },
+  {
+   "t": 1797021285.8276753,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021282
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021277
+    }
+   ]
+  },
+  {
+   "t": 1797021291.338233,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021292
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021287
+    }
+   ]
+  },
+  {
+   "t": 1797021296.8242931,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021292
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021297
+    }
+   ]
+  },
+  {
+   "t": 1797021302.3182166,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021302
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021297
+    }
+   ]
+  },
+  {
+   "t": 1797021307.795871,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021302
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021307
+    }
+   ]
+  },
+  {
+   "t": 1797021313.3600175,
+   "desired": 2,
+   "min": 1,
+   "max": 6,
+   "in_service": 2,
+   "pending": 0,
+   "terminating": 0,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021312
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021307
+    }
+   ]
+  },
+  {
+   "t": 1797021318.8781643,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021312
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021324.407233,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021322
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021329.9558697,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021322
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021335.4685519,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021332
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021341.3348117,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021342
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021346.8589206,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 2,
+   "busy": 0,
+   "empty": 2,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 64000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021342
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021352.3775544,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 1,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021352
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  },
+  {
+   "t": 1797021357.8794026,
+   "desired": 1,
+   "min": 1,
+   "max": 6,
+   "in_service": 1,
+   "pending": 0,
+   "terminating": 0,
+   "active": 1,
+   "busy": 0,
+   "empty": 1,
+   "draining": 0,
+   "dead": 0,
+   "reserved_total": 0,
+   "capacity_total": 32000,
+   "connected_total": 0,
+   "servers": [
+    {
+     "serverId": "i-01622664138862acd",
+     "status": "ACTIVE",
+     "address": "ws://3.80.235.100:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021352
+    },
+    {
+     "serverId": "i-07d353bedafb38d36",
+     "status": "ACTIVE",
+     "address": "ws://98.81.132.155:8080",
+     "reserved": 0,
+     "capacity": 32000,
+     "connected": 0,
+     "heartbeatAt": 1797021317
+    }
+   ]
+  }
+ ],
+ "observer_errors": [],
+ "summary": {
+  "games": 2,
+  "games_failed": 0,
+  "peak_active_servers": 3,
+  "peak_desired": 3,
+  "baseline_desired": 1,
+  "scale_out_sec": 215.02420282363892,
+  "scale_in_sec": 247.4289174079895,
+  "max_host_delay_sec": 87.28019547462463,
+  "hosts_that_waited": 1,
+  "scale_out_events": [
+   {
+    "raised_at": 4.462167978286743,
+    "from": 1,
+    "to": 2,
+    "ready_at": 104.23093891143799,
+    "ready_after_sec": 99.76877093315125
+   },
+   {
+    "raised_at": 109.76761627197266,
+    "from": 2,
+    "to": 3,
+    "ready_at": 215.02420282363892,
+    "ready_after_sec": 105.25658655166626
+   }
+  ]
+ },
+ "cloudwatch": {
+  "fm_activeservers": {
+   "label": "FleetManager ActiveServers",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 2.0
+    }
+   ]
+  },
+  "fm_emptyservers": {
+   "label": "FleetManager EmptyServers",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 2.0
+    }
+   ]
+  },
+  "fm_busyservers": {
+   "label": "FleetManager BusyServers",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.0
+    }
+   ]
+  },
+  "fm_pendinginstances": {
+   "label": "FleetManager PendingInstances",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.0
+    }
+   ]
+  },
+  "fm_desiredcapacity": {
+   "label": "FleetManager DesiredCapacity",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 1.0
+    }
+   ]
+  },
+  "fm_scaleoutcount": {
+   "label": "FleetManager ScaleOutCount",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.0
+    }
+   ]
+  },
+  "fm_scaleincount": {
+   "label": "FleetManager ScaleInCount",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 1.0
+    }
+   ]
+  },
+  "fm_deadservers": {
+   "label": "FleetManager DeadServers",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.0
+    }
+   ]
+  },
+  "fm_expiredgames": {
+   "label": "FleetManager ExpiredGames",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.0
+    }
+   ]
+  },
+  "asg_groupdesiredcapacity": {
+   "label": "AutoScaling GroupDesiredCapacity",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 1.0
+    }
+   ]
+  },
+  "asg_groupinserviceinstances": {
+   "label": "AutoScaling GroupInServiceInstances",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 4.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 3.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 2.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 1.0
+    }
+   ]
+  },
+  "asg_grouppendinginstances": {
+   "label": "AutoScaling GroupPendingInstances",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.0
+    }
+   ]
+  },
+  "asg_groupterminatinginstances": {
+   "label": "AutoScaling GroupTerminatingInstances",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020760.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020820.0,
+     "value": 1.0
+    },
+    {
+     "t": 1797020880.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021000.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021060.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021120.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021180.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.0
+    },
+    {
+     "t": 1797021300.0,
+     "value": 1.0
+    }
+   ]
+  },
+  "ec2_cpu": {
+   "label": "EC2 CPUUtilization (group average)",
+   "points": [
+    {
+     "t": 1797020700.0,
+     "value": 2.792131887921686
+    },
+    {
+     "t": 1797020760.0,
+     "value": 0.4104513700280421
+    },
+    {
+     "t": 1797020820.0,
+     "value": 0.5301645359719742
+    },
+    {
+     "t": 1797020880.0,
+     "value": 0.4333333333333333
+    },
+    {
+     "t": 1797020940.0,
+     "value": 0.5474927508797974
+    },
+    {
+     "t": 1797021000.0,
+     "value": 23.88554687233377
+    },
+    {
+     "t": 1797021060.0,
+     "value": 3.249571850717278
+    },
+    {
+     "t": 1797021120.0,
+     "value": 15.302272598462165
+    },
+    {
+     "t": 1797021180.0,
+     "value": 10.326195552787205
+    },
+    {
+     "t": 1797021240.0,
+     "value": 0.5410904950283593
+    },
+    {
+     "t": 1797021300.0,
+     "value": 0.4176481397951854
+    }
+   ]
+  }
+ },
+ "scaling_activities": [
+  {
+   "start": 1797020836.42,
+   "end": 1797020878.0,
+   "status": "Successful",
+   "description": "Terminating EC2 instance: i-05a19e161aac08783",
+   "cause": "At 2026-12-11T20:27:16Z instance i-05a19e161aac08783 was taken out of service in response to a user request, shrinking the capacity from 3 to 2."
+  },
+  {
+   "start": 1797020896.589,
+   "end": 1797020918.0,
+   "status": "Successful",
+   "description": "Terminating EC2 instance: i-08de80dfdc5a235b8",
+   "cause": "At 2026-12-11T20:28:16Z instance i-08de80dfdc5a235b8 was taken out of service in response to a user request, shrinking the capacity from 2 to 1."
+  },
+  {
+   "start": 1797020943.685,
+   "end": 1797020948.0,
+   "status": "Successful",
+   "description": "Launching a new EC2 instance: i-07d353bedafb38d36",
+   "cause": "At 2026-12-11T20:28:58Z a user request explicitly set group desired capacity changing the desired capacity from 1 to 2.  At 2026-12-11T20:29:01Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 1 to 2."
+  },
+  {
+   "start": 1797021059.098,
+   "end": 1797021064.0,
+   "status": "Successful",
+   "description": "Launching a new EC2 instance: i-01622664138862acd",
+   "cause": "At 2026-12-11T20:30:46Z a user request explicitly set group desired capacity changing the desired capacity from 2 to 3.  At 2026-12-11T20:30:57Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 3."
+  },
+  {
+   "start": 1797021256.433,
+   "end": 1797021298.0,
+   "status": "Successful",
+   "description": "Terminating EC2 instance: i-044d747f40929d9f9",
+   "cause": "At 2026-12-11T20:34:16Z instance i-044d747f40929d9f9 was taken out of service in response to a user request, shrinking the capacity from 3 to 2."
+  },
+  {
+   "start": 1797021316.572,
+   "end": 1797021358.0,
+   "status": "Successful",
+   "description": "Terminating EC2 instance: i-07d353bedafb38d36",
+   "cause": "At 2026-12-11T20:35:16Z instance i-07d353bedafb38d36 was taken out of service in response to a user request, shrinking the capacity from 2 to 1."
+  }
+ ]
+}

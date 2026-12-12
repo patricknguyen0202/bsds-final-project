@@ -1,0 +1,25 @@
+{
+  "stack": "localhost",
+  "directory_url": "http://localhost:3000",
+  "quiz": "cs6650-week1",
+  "git": "4abbaa8",
+  "started": "2026-12-11T14:44:21",
+  "clock": {
+    "calibrated": true,
+    "rate": 0.9387892643816904,
+    "wall_offset_ms": -143.77140998840332,
+    "span_sec": 11.267003536224365,
+    "max_rtt_ms": 87.18509296886623,
+    "server": "pool.ntp.org",
+    "at": 1797018261.2681625
+  },
+  "finished": "2026-12-11T14:45:08",
+  "clock_end": {
+    "rate": 0.9353847598632647,
+    "wall_offset_ms": -1807.2168827056885,
+    "span_sec": 5.962629556655884,
+    "max_rtt_ms": 86.52477501891553,
+    "ntp_time": 1797018316.644065,
+    "mono_at_ntp_time": 752318.4995221465
+  }
+}

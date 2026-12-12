@@ -1,0 +1,98 @@
+{
+  "test/system/test_directory.py::test_F2B_create_game": {
+    "outcome": "passed",
+    "duration_sec": 25.40907905215863,
+    "id": "F2-B",
+    "feature": "Create game"
+  },
+  "test/system/test_directory.py::test_F3_lookup": {
+    "outcome": "passed",
+    "duration_sec": 0.7210908220149577,
+    "id": "F3",
+    "feature": "Lookup"
+  },
+  "test/system/test_game_flow.py::test_F9_next_and_final": {
+    "outcome": "passed",
+    "duration_sec": 2.5290928120957687,
+    "id": "F9",
+    "feature": "Next and final"
+  },
+  "test/system/test_game_flow.py::test_F10B_persistence": {
+    "outcome": "passed",
+    "duration_sec": 0.12588271393906325,
+    "id": "F10-B",
+    "feature": "Persistence"
+  },
+  "test/system/test_gameplay.py::test_F4_host_claim_and_lobby": {
+    "outcome": "passed",
+    "duration_sec": 7.743232712033205,
+    "id": "F4",
+    "feature": "Host claim and lobby"
+  },
+  "test/system/test_gameplay.py::test_F5_join": {
+    "outcome": "passed",
+    "duration_sec": 4.890544563997537,
+    "id": "F5",
+    "feature": "Join"
+  },
+  "test/system/test_gameplay.py::test_F6B_start": {
+    "outcome": "passed",
+    "duration_sec": 0.45236407208722085,
+    "id": "F6-B",
+    "feature": "Start"
+  },
+  "test/system/test_gameplay.py::test_F7_answer": {
+    "outcome": "passed",
+    "duration_sec": 4.578956002020277,
+    "id": "F7",
+    "feature": "Answer"
+  },
+  "test/system/test_gameplay.py::test_F8_question_close_and_scoring": {
+    "outcome": "passed",
+    "duration_sec": 24.493120329105295,
+    "id": "F8",
+    "feature": "Question close and scoring"
+  },
+  "test/system/test_gameplay.py::test_F11_rejoin": {
+    "outcome": "passed",
+    "duration_sec": 1.2133856241125613,
+    "id": "F11",
+    "feature": "Rejoin"
+  },
+  "test/system/test_gameplay.py::test_F12_host_end": {
+    "outcome": "passed",
+    "duration_sec": 0.590923520969227,
+    "id": "F12",
+    "feature": "Host end"
+  },
+  "test/system/test_health.py::test_F13B_health_endpoint": {
+    "outcome": "passed",
+    "duration_sec": 1.6392296589910984,
+    "id": "F13-B",
+    "feature": "Health endpoint"
+  },
+  "test/system/test_interop.py::test_F15_client_interop": {
+    "outcome": "passed",
+    "duration_sec": 41.97357379307505,
+    "id": "F15",
+    "feature": "Client interop"
+  },
+  "test/system/test_scaling.py::test_S9_gradual_scale_out": {
+    "outcome": "passed",
+    "duration_sec": 799.8848554990254,
+    "id": "S9",
+    "feature": "Simple scaling test"
+  },
+  "test/system/test_scaling.py::test_S9_burst_of_large_games": {
+    "outcome": "passed",
+    "duration_sec": 536.2117930739187,
+    "id": "S9",
+    "feature": "Simple scaling test"
+  },
+  "test/system/test_scaling.py::test_S9_max_capacity_games": {
+    "outcome": "passed",
+    "duration_sec": 406.5614924879046,
+    "id": "S9",
+    "feature": "Simple scaling test"
+  }
+}

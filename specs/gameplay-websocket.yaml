@@ -468,6 +468,7 @@ x-gameplay:
          distribution[choice]++, answered++.
          If choice == correctIndex:
            points = clamp(round(1000 * (1 - responseMs / (2 * timeLimitMs))), 0, 1000)
+           (halves round up: 962.5 -> 963, Go's math.Round)
        score += points.
     4. Leaderboard: sort players by (score descending, lowercase username ascending).
        Competition rank: equal scores share a rank (1, 2, 2, 4).

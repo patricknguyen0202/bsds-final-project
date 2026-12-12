@@ -27,6 +27,7 @@ DEFAULT_MAX_REJOINS = 3
 DEFAULT_REJOIN_DELAY_SEC = 1.0
 DEFAULT_HOST_WAIT_SEC = 60.0  # how long a joining player waits for the host to connect
 DEFAULT_HOST_POLL_SEC = 2.0   # specs/directory-api.yaml: while CREATED, look the game up again ~2 s later
+DEFAULT_MAX_LOBBY_WAIT_SEC = 30.0  # how long a host waits for the expected players before starting anyway
 
 
 def _rejection(message):
@@ -206,9 +207,14 @@ class HostSession(_Client):
         )
         return self.claimed
 
-    async def play(self):
-        """Lobby for lobby_wait_sec, start, then advance through every question. Returns `final`."""
-        await self._wait_for_lobby()
+    async def play(self, expected_players=None, max_lobby_wait_sec=DEFAULT_MAX_LOBBY_WAIT_SEC):
+        """Lobby, start, then advance through every question. Returns `final`.
+
+        The host stays in the lobby for lobby_wait_sec. With expected_players it also waits until
+        the lobby shows that many players (at most max_lobby_wait_sec), so a slow joiner is not
+        locked out by an early start.
+        """
+        await self._wait_for_lobby(expected_players, max_lobby_wait_sec)
         await self.start()
         return await self.run_questions()
 
@@ -261,14 +267,27 @@ class HostSession(_Client):
                     await advance(message)
                 await self._send({"type": "next"})
 
-    async def _wait_for_lobby(self):
+    async def _wait_for_lobby(self, expected_players=None, max_wait_sec=DEFAULT_MAX_LOBBY_WAIT_SEC):
         loop = asyncio.get_running_loop()
-        deadline = loop.time() + self.lobby_wait_sec
-        while (remaining := deadline - loop.time()) > 0:
-            try:
-                await asyncio.wait_for(self._recv(), remaining)
-            except asyncio.TimeoutError:
+        started = loop.time()
+        min_deadline = started + self.lobby_wait_sec
+        max_deadline = started + max(self.lobby_wait_sec, max_wait_sec)
+        players = 0
+        while True:
+            now = loop.time()
+            enough = expected_players is None or players >= expected_players
+            if now >= max_deadline or (now >= min_deadline and enough):
+                if not enough:
+                    logger.warning("starting with %d of %d expected players after %.0f s",
+                                   players, expected_players, now - started)
                 return
+            deadline = min_deadline if now < min_deadline else max_deadline
+            try:
+                message = await asyncio.wait_for(self._recv(), deadline - now)
+            except asyncio.TimeoutError:
+                continue
+            if message["type"] == "lobby":
+                players = message["player_count"]
 
 
 class PlayerSession(_Client):
@@ -391,7 +410,7 @@ async def run_simulation(backend, quiz_id, num_players=5, *, max_players=1000,
         for i in range(1, num_players + 1)
     ]
     outcomes = await asyncio.gather(
-        host.play(), *(p.run() for p in players), return_exceptions=True
+        host.play(expected_players=num_players), *(p.run() for p in players), return_exceptions=True
     )
     return {
         "host": outcomes[0],
