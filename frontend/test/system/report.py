@@ -46,11 +46,17 @@ PASS_CONDITIONS = {
     "F13-B": "/healthz reports correct capacity, reserved, connections and activeGames",
     "F15": "The frontend terminal client (1 host, 5 bots) plays a full game against the real stack; the host "
            "gets final with reason COMPLETED, every player finishes without an error, and the player count matches",
+    "EH1": "Each refused join gets error with the right code and status, echoes reqId and requestType, and closes "
+           "with 1000: USERNAME_TAKEN (case-insensitive), INVALID_USERNAME, GAME_FULL at maxPlayers, JOINING_CLOSED "
+           "after start; checks run in the spec's order; refused joins take no slot",
+    "EH2": "Each refused answer gets error with the right code and status and the socket stays open: WRONG_QUESTION, "
+           "ALREADY_ANSWERED, INVALID_RESPONSE_TIME when responseMs > elapsed + 500 (STRICT_TIMING on) or < 0; "
+           "within the slack is accepted; refused answers are not counted",
     "S9": "Games force the fleet to scale out with an acceptable delay for every host; once the games "
           "finish, the fleet scales back in",
 }
 HAND_EDITED_MARK = "<!-- hand-edited"
-ORDER = ["F2-B", "F3", "F4", "F5", "F6-B", "F7", "F8", "F9", "F10-B", "F11", "F12", "F13-B", "F15", "S9"]
+ORDER = ["F2-B", "F3", "F4", "F5", "F6-B", "F7", "F8", "F9", "F10-B", "F11", "F12", "F13-B", "F15", "EH1", "EH2", "S9"]
 
 plt.rcParams.update({
     "font.size": 10, "axes.titlesize": 12, "axes.labelsize": 10, "figure.facecolor": SURFACE,
@@ -369,6 +375,29 @@ def chart_f11(d, charts):
     return [save(fig, charts, "F11_rejoin.png")]
 
 
+def chart_errors(d, charts, test_id, title):
+    """One bar per refused message: send → error latency, labelled with the case and the code."""
+    cases = d.values.get((test_id, "cases"))
+    if not cases:
+        return []
+    fig, axes = figure(title, f"{len(cases)} refused messages · send → error", h=0.32 * len(cases) + 1.8)
+    ax = axes[0][0]
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.grid(axis="y", visible=False)
+    codes = sorted({c["code"] for c in cases})
+    palette = dict(zip(codes, [S1, S2, S3, S4]))
+    ys = list(range(len(cases)))[::-1]
+    ax.barh(ys, [c["ms"] for c in cases], color=[palette[c["code"]] for c in cases], height=0.6)
+    ax.set_yticks(ys, [c["case"] for c in cases])
+    top = max(c["ms"] for c in cases) or 1
+    for y, c in zip(ys, cases):
+        ax.text(c["ms"] + top * 0.01, y, f"{c['code']}  {c['ms']:.1f} ms", va="center", fontsize=8.5, color=INK)
+    ax.set_xlim(0, top * 1.6)
+    ax.set_xlabel("ms")
+    fig.subplots_adjust(left=0.22)
+    return [save(fig, charts, f"{test_id}_errors.png")]
+
+
 def chart_f13(d, charts):
     steps = d.series.get(("F13-B", "health_steps"))
     if not steps:
@@ -569,6 +598,13 @@ def key_numbers(d, test_id, scaling):
         return f"capacity {cap.get('reported')} (expected {cap.get('expected')})"
     if test_id == "F15":
         return f"full game in {med(n('game_duration_sec'))} s"
+    if test_id in ("EH1", "EH2"):
+        cases = d.values.get((test_id, "cases"), [])
+        counts = defaultdict(int)
+        for c in cases:
+            counts[c["code"]] += 1
+        return (f"{len(cases)} refused: " + ", ".join(f"{k} ×{v}" for k, v in sorted(counts.items()))
+                + f"; median {med(n('reject_ms'))} ms")
     if test_id == "S9":
         return "; ".join(f"{r['scenario']}: peak {r['summary']['peak_active_servers']} servers, max host "
                          f"delay {r['summary']['max_host_delay_sec']:.0f} s" for r in scaling) or "not run"
@@ -604,6 +640,8 @@ def build(run_dir):
         "F11": chart_f11(d, charts),
         "F12": chart_final_vs_saved(d, charts, "F12", "F12  Host end: final vs saved results", "results_saved_after_ms"),
         "F13-B": chart_f13(d, charts), "F15": chart_f15(d, charts),
+        "EH1": chart_errors(d, charts, "EH1", "EH1  Join errors"),
+        "EH2": chart_errors(d, charts, "EH2", "EH2  Answer errors"),
         "S9": [c for res in scaling for c in chart_scaling(res, charts)],
     }
     summary = chart_summary(outcomes, charts)

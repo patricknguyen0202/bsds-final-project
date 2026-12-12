@@ -19,6 +19,8 @@ for the presentation.
 | F12 | Host end | `test_gameplay.py` |
 | F13-B | Health endpoint | `test_health.py` |
 | F15 | Client interop | `test_interop.py` |
+| EH1 | Join errors | `test_errors.py` |
+| EH2 | Answer errors (needs `STRICT_TIMING` on, the default) | `test_errors.py` |
 | S9 | Simple scaling test (AWS only) | `test_scaling.py` |
 
 Without `--stack` these tests are skipped, so a plain `pytest` still runs only the unit tests.
