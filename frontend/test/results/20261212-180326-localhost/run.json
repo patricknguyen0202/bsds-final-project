@@ -1,0 +1,28 @@
+{
+  "stack": "localhost",
+  "directory_url": "http://localhost:3000",
+  "quiz": "cs6650-week1",
+  "git": "6684e1d",
+  "started": "2026-12-12T18:03:37",
+  "clock": {
+    "calibrated": true,
+    "rate": 0.9999997112170784,
+    "wall_offset_ms": -5.538225173950195,
+    "span_sec": 10.64892315864563,
+    "max_rtt_ms": 11.5556251257658,
+    "server": "time.cloudflare.com",
+    "at": 1797116617.4477437
+  },
+  "finished": "2026-12-12T18:03:39",
+  "clock_end": {
+    "rate": 0.9999063442712087,
+    "wall_offset_ms": -5.603790283203125,
+    "span_sec": 5.663775444030762,
+    "max_rtt_ms": 11.543124914169312,
+    "ntp_time": 1797116624.9337955,
+    "mono_at_ntp_time": 4419334.302872978,
+    "servers": [
+      "time.cloudflare.com"
+    ]
+  }
+}

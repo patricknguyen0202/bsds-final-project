@@ -1,0 +1,14 @@
+{
+  "test/system/test_errors.py::test_EH1_join_errors": {
+    "outcome": "passed",
+    "duration_sec": 12.381461041979492,
+    "id": "EH1",
+    "feature": "Join errors"
+  },
+  "test/system/test_errors.py::test_EH2_answer_errors": {
+    "outcome": "passed",
+    "duration_sec": 0.5336697492748499,
+    "id": "EH2",
+    "feature": "Answer errors"
+  }
+}
