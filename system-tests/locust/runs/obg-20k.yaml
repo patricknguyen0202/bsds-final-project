@@ -1,0 +1,24 @@
+# One big game, the pass/fail result: three 20,000-player games, one per step, each
+# joining over about 60 s. The report marks the doc's targets as PASS or FAIL for each:
+# S2 (question delivery and spread), S3 (joins), S4 (answer acks, results spread,
+# answered vs acks, missing or duplicate results).
+name: obg-20k
+ids: [S2, S3, S4]
+target: aws
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 500
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 60
+results_pause_s: 3
+steps:
+  - name: 20k-1
+    games: [{players: 20000}]
+    pass_fail: true
+  - name: 20k-2
+    games: [{players: 20000}]
+    pass_fail: true
+  - name: 20k-3
+    games: [{players: 20000}]
+    pass_fail: true

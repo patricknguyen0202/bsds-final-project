@@ -1,0 +1,16 @@
+# Local stack for the smoke run: DynamoDB Local, the Go game server and the local
+# Directory runner, all started by server/scripts/local_stack.sh up (default ports).
+target: local
+
+directory:
+  url: http://localhost:3000           # cmd/directorylocal, local_stack.sh DIRECTORY_PORT default
+
+dynamodb:
+  region: us-east-1
+  endpoint_url: http://localhost:8000  # DynamoDB Local
+  tables:                              # fixed names, see infra/dynamodb/tables.tf
+    servers: Servers
+    games: Games
+    quizzes: Quizzes
+    results: Results
+  test_prefix: systest-                # IDs of items the runs write

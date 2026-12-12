@@ -1,0 +1,21 @@
+# S8 allocation comparison, best_fit: two 940-player games and ten 35-player games
+# (about 2,230 players) created 5 s apart on servers with capacity 3,000 (t3.small,
+# aws_deploy.sh --small), so where each game lands depends on the placement strategy.
+# Set the Directory first: python tools/set_placement_strategy.py best_fit
+# placement_strategy below is recorded in the output only. Run the three strategies
+# from the same starting fleet (one active server and one spare).
+name: allocation-best
+ids: [S8]
+target: aws
+capacity: 3000
+quiz: stress-10q
+spawn_rate: 200
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 30
+results_pause_s: 3
+placement_strategy: best_fit
+steps:
+  - name: allocation
+    games: [{players: 940, count: 2}, {players: 35, count: 10}]
+    create_gap_s: 5

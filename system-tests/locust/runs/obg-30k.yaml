@@ -1,0 +1,15 @@
+# One big game, S2 headroom (optional): one 30,000-player game, the largest maxPlayers
+# the API allows, to show how far past 20,000 the system holds.
+name: obg-30k
+ids: [S2]
+target: aws
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 500
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 60
+results_pause_s: 3
+steps:
+  - name: 30k
+    games: [{players: 30000}]

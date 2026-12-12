@@ -1,0 +1,26 @@
+# AWS stack (Learner Lab, us-east-1). The Directory URL changes with each deploy and
+# comes from DIRECTORY_URL (printed by aws_deploy.sh). TODO(team): check the price.
+target: aws
+
+directory:
+  url: https://TODO.execute-api.us-east-1.amazonaws.com   # overridden by DIRECTORY_URL (printed at the end of server/scripts/aws_deploy.sh)
+
+dynamodb:
+  region: us-east-1
+  endpoint_url: null                   # real DynamoDB
+  tables:                              # fixed names, see infra/dynamodb/tables.tf
+    servers: Servers
+    games: Games
+    quizzes: Quizzes
+    results: Results
+  test_prefix: systest-
+
+aws:
+  region: us-east-1
+  asg_name: quiz-game-servers          # Terraform output `asg_name` (default name prefix "quiz")
+  # S6 idle baseline: minimum fleet = one active server and one spare.
+  instance_type: t3.large              # Terraform variable `instance_type`
+  price_per_hour: 0.0832               # TODO(team): t3.large on-demand, us-east-1, Linux; check before reporting
+  min_active_servers: 1
+  min_spare_servers: 1
+  directory_function: quiz-directory   # Terraform output `function_name` of infra/directory ("${var.name}-directory", name default "quiz")
