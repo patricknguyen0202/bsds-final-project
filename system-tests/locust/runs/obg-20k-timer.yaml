@@ -1,0 +1,18 @@
+# One big game, recorded only (optional): one 20,000-player game where 15% of the
+# answers are skipped. Questions close on the timer, as in a real large room where
+# some players never answer, instead of right after the last answer as in the core
+# runs. Same metrics as obg-20k, no pass/fail.
+name: obg-20k-timer
+ids: [S2, S4]
+target: aws
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 500
+answers: {min_response_ms: 300, max_response_ms: 2000, skip_rate: 0.15}
+retry: client
+join_window_s: 60
+results_pause_s: 3
+steps:
+  - name: 20k-timer
+    games: [{players: 20000}]
+    pass_fail: false

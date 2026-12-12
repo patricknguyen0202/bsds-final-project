@@ -1,0 +1,30 @@
+# One big game, extra 20,000-player games, one per step:
+# - 20k-rejoin-storm (ST3): after question 5, half the players drop their socket at
+#   once and rejoin; scores must survive the rejoin.
+# - 20k-burst-client and 20k-burst-backoff (S3): every player joins within about 5 s
+#   (about 4,000 lookups per second, twice the API Gateway limit), once with the client
+#   retry rule and once with exponential backoff. The two games differ only in the
+#   retry rule, so their join results can be compared.
+name: obg-20k-extras
+ids: [ST3, S3]
+target: aws
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 500
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 60
+results_pause_s: 3
+steps:
+  - name: 20k-rejoin-storm
+    games: [{players: 20000}]
+    join_window_s: 60
+    rejoin_storm: {after_question: 5, fraction: 0.5, wait_s: 30}
+  - name: 20k-burst-client
+    games: [{players: 20000}]
+    join_window_s: 5
+    retry: client
+  - name: 20k-burst-backoff
+    games: [{players: 20000}]
+    join_window_s: 5
+    retry: backoff

@@ -1,0 +1,23 @@
+# One big game, S2 baseline: five 50-player games, one per step, to show the system's
+# numbers with almost no load next to the bigger games.
+name: obg-baseline
+ids: [S2]
+target: aws
+capacity: 32000
+quiz: stress-10q
+spawn_rate: 50
+answers: {min_response_ms: 300, max_response_ms: 2000}
+retry: client
+join_window_s: 60
+results_pause_s: 3
+steps:
+  - name: 50-1
+    games: [{players: 50}]
+  - name: 50-2
+    games: [{players: 50}]
+  - name: 50-3
+    games: [{players: 50}]
+  - name: 50-4
+    games: [{players: 50}]
+  - name: 50-5
+    games: [{players: 50}]

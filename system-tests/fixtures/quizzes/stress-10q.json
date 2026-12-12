@@ -1,0 +1,116 @@
+{
+  "title": "Stress test: 10 questions",
+  "defaultTimeLimitSec": 10,
+  "questions": [
+    {
+      "text": "Which protocol do players use to talk to a game server?",
+      "options": [
+        "SMTP",
+        "WebSocket",
+        "FTP",
+        "SSH"
+      ],
+      "correctIndex": 1,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "How often does a game server write its heartbeat?",
+      "options": [
+        "Every 1 s",
+        "Every 5 s",
+        "Every 30 s",
+        "Every 10 s"
+      ],
+      "correctIndex": 3,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "Which placement does the Directory use by default?",
+      "options": [
+        "Best fit",
+        "Worst fit",
+        "Round robin",
+        "Random"
+      ],
+      "correctIndex": 0,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "Which HTTP status means the client is being throttled?",
+      "options": [
+        "404",
+        "410",
+        "429",
+        "500"
+      ],
+      "correctIndex": 2,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "Where does the Directory keep the list of game servers?",
+      "options": [
+        "DynamoDB",
+        "S3",
+        "Redis",
+        "A local file"
+      ],
+      "correctIndex": 0,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "What does a player send to get back into a game after a drop?",
+      "options": [
+        "join",
+        "start",
+        "next",
+        "rejoin"
+      ],
+      "correctIndex": 3,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "Which close code means the socket ended with no close frame?",
+      "options": [
+        "1000",
+        "1006",
+        "1013",
+        "4008"
+      ],
+      "correctIndex": 1,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "What scales the game server fleet out and in?",
+      "options": [
+        "A cron job",
+        "The players",
+        "An Auto Scaling group",
+        "The host"
+      ],
+      "correctIndex": 2,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "What does the host send to open the next question?",
+      "options": [
+        "next",
+        "answer",
+        "join",
+        "end"
+      ],
+      "correctIndex": 0,
+      "timeLimitSec": 10
+    },
+    {
+      "text": "Which tool generates the load in these stress tests?",
+      "options": [
+        "JMeter",
+        "k6",
+        "Gatling",
+        "Locust"
+      ],
+      "correctIndex": 3,
+      "timeLimitSec": 10
+    }
+  ]
+}
