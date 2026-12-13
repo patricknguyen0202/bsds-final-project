@@ -1,0 +1,37 @@
+Title,URL,Assignees,Status,Linked pull requests,Sub-issues progress,Owner,Target date
+Spec out API Directory,,,Done,,,Jared,12/13/2026
+Spec out websocket game server,,,Done,,,Jared,12/13/2026
+Frontend testing: host,,,Done,,,Jared,12/13/2026
+Frontend testing modes,,,Done,,,Jared,12/13/2026
+System architecture documents,https://github.com/patricknguyen0202/bsds-final-project/issues/33,,Done,,,Jared,12/13/2026
+Host application,https://github.com/patricknguyen0202/bsds-final-project/issues/34,,Done,,,Jared,12/13/2026
+Player application,https://github.com/patricknguyen0202/bsds-final-project/issues/35,,Done,,,Jared,12/13/2026
+Create tests for websocket game server and api directory,,,Done,,,Jared,12/13/2026
+Sprint planning and backlog management,https://github.com/patricknguyen0202/bsds-final-project/issues/11,,In Progress,,,Quang,12/13/2026
+Creating unit test,https://github.com/patricknguyen0202/bsds-final-project/issues/5,,Done,,,Quang,12/13/2026
+System testing documents,https://github.com/patricknguyen0202/bsds-final-project/issues/10,,Done,,,Quang,12/13/2026
+Write and implement API Gateway + lambda services,https://github.com/patricknguyen0202/bsds-final-project/issues/6,,Done,,,Quang,12/13/2026
+Directory API,https://github.com/patricknguyen0202/bsds-final-project/issues/39,,Done,,,Quang,12/13/2026
+Write test cases,https://github.com/patricknguyen0202/bsds-final-project/issues/14,,Done,,,Quang,12/13/2026
+Perform server testing,https://github.com/patricknguyen0202/bsds-final-project/issues/9,,Done,,,Quang,12/13/2026
+Document testing results,https://github.com/patricknguyen0202/bsds-final-project/issues/8,,Done,,,Quang,12/13/2026
+Frontend testing: player,https://github.com/patricknguyen0202/bsds-final-project/issues/38,,Done,,,Quang,12/13/2026
+Data storage specs,https://github.com/patricknguyen0202/bsds-final-project/issues/21,,Done,,,Camille,12/13/2026
+Document DB,https://github.com/patricknguyen0202/bsds-final-project/issues/22,,Done,,,Camille,12/13/2026
+Minimal gameplay logic on the Go server,https://github.com/patricknguyen0202/bsds-final-project/issues/23,,Done,,,Camille,12/13/2026
+Build and deploy pipeline,https://github.com/patricknguyen0202/bsds-final-project/issues/24,,Done,,,Camille,12/13/2026
+Create DB tables,https://github.com/patricknguyen0202/bsds-final-project/issues/25,,Done,,,Camille,12/13/2026
+Database testing,https://github.com/patricknguyen0202/bsds-final-project/issues/26,,Done,,,Camille,12/13/2026
+Game server DB write contract,https://github.com/patricknguyen0202/bsds-final-project/issues/27,,Done,,,Camille,12/13/2026
+Connection observability,https://github.com/patricknguyen0202/bsds-final-project/issues/29,,Done,,,Hao,12/13/2026
+Game server connection layer,https://github.com/patricknguyen0202/bsds-final-project/issues/28,,Done,,,Hao,12/13/2026
+Fleet Manager,https://github.com/patricknguyen0202/bsds-final-project/issues/7,,Done,,,Hao,12/13/2026
+Fleet Manager and hardening,https://github.com/patricknguyen0202/bsds-final-project/issues/30,,Done,,,Hao,12/13/2026
+Networking and infrastructure,https://github.com/patricknguyen0202/bsds-final-project/issues/31,,Done,,,Hao,12/13/2026
+Preliminary connection capacity test,https://github.com/patricknguyen0202/bsds-final-project/issues/32,,Done,,,Hao,12/13/2026
+"Error handling system tests (EH1, EH2)",https://github.com/patricknguyen0202/bsds-final-project/issues/37,HaoDing12,Done,,,Hao,12/13/2026
+Grafana and Prometheus setup,,,Todo,,,Unassigned,12/13/2026
+Final report and presentation,,,In Progress,,,Unassigned,12/13/2026
+End-to-end integration,,,Done,,,Unassigned,12/13/2026
+Long term: proper user interface,,,Long Term,,,Unassigned,12/13/2026
+Long term: real-time leaderboard,,,Long Term,,,Unassigned,12/13/2026
